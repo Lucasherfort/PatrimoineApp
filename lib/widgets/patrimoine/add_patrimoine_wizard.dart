@@ -554,7 +554,7 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
   Widget _buildSourceList(BuildContext context) {
     return ListView.separated(
       itemCount: sources.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      separatorBuilder: (context, index) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final source = sources[index];
         final bool isSelected = selectedSource?.id == source.id;
@@ -611,7 +611,7 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
                 )
               : ListView.separated(
                   itemCount: filteredBanks.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  separatorBuilder: (context, index) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {
                     final bank = filteredBanks[index];
                     final bool isSelected = selectedBank?.id == bank.id;
@@ -744,7 +744,7 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
                       : Image.network(
                           logoUrl,
                           fit: BoxFit.contain,
-                          errorBuilder: (_, _, _) => Icon(
+                          errorBuilder: (context, error, stackTrace) => Icon(
                             Icons.account_balance,
                             color: isDark ? Colors.white24 : Colors.black12,
                             size: 20,

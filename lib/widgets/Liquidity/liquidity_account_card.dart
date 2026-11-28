@@ -32,8 +32,8 @@ class LiquidityAccountCard extends StatelessWidget {
               opaque: true,
               barrierColor: Theme.of(context).scaffoldBackgroundColor,
               transitionDuration: const Duration(milliseconds: 280),
-              pageBuilder: (_, _, _) => LiquidityDetailPage(account: account),
-              transitionsBuilder: (_, animation, _, child) {
+              pageBuilder: (context, a, b) => LiquidityDetailPage(account: account),
+              transitionsBuilder: (context, animation, secondaryAnimation, child) {
                 final tween = Tween<Offset>(
                   begin: const Offset(1, 0),
                   end: Offset.zero,
@@ -53,7 +53,7 @@ class LiquidityAccountCard extends StatelessWidget {
         },
         onLongPress: () => _confirmDelete(context),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(18),

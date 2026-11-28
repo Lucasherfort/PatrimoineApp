@@ -109,8 +109,8 @@ class SavingsAccountCard extends StatelessWidget {
       PageRouteBuilder(
         barrierColor: Theme.of(context).scaffoldBackgroundColor,
         transitionDuration: const Duration(milliseconds: 280),
-        pageBuilder: (_, _, _) => SavingsDetailPage(account: account),
-        transitionsBuilder: (_, animation, _, child) {
+        pageBuilder: (context, a, b) => SavingsDetailPage(account: account),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
           final tween = Tween<Offset>(
             begin: const Offset(1, 0),
             end: Offset.zero,

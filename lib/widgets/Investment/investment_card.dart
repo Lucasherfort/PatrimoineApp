@@ -124,13 +124,13 @@ class InvestmentCard extends StatelessWidget {
               opaque: true,
               barrierColor: Theme.of(context).scaffoldBackgroundColor,
               transitionDuration: const Duration(milliseconds: 280),
-              pageBuilder: (_, _, _) => InvestmentDetailPage(
+              pageBuilder: (context, a, b) => InvestmentDetailPage(
                 userInvestmentAccountId: userInvestmentAccountId,
                 investmentCategoryId: investmentCategoryId,
                 accountName: type,
                 bankName: bankName,
               ),
-              transitionsBuilder: (_, animation, _, child) {
+              transitionsBuilder: (context, animation, secondaryAnimation, child) {
                 final tween = Tween<Offset>(
                   begin: const Offset(1, 0),
                   end: Offset.zero,

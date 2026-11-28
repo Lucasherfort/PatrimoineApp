@@ -294,7 +294,7 @@ class _AddPositionDialogState extends State<AddPositionDialog> {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: _filteredPositions.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 8),
+      separatorBuilder: (context, index) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final position = _filteredPositions[index];
         final isSelected = position == _selectedPosition;
