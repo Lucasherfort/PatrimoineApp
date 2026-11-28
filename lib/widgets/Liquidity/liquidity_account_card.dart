@@ -53,7 +53,7 @@ class LiquidityAccountCard extends StatelessWidget {
         },
         onLongPress: () => _confirmDelete(context),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(18),
@@ -69,6 +69,7 @@ class LiquidityAccountCard extends StatelessWidget {
             ],
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               // Logo banque compact
               Container(
@@ -111,26 +112,14 @@ class LiquidityAccountCard extends StatelessWidget {
                   ],
                 ),
               ),
-              // Montant + Flèche
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    currencyFormat.format(account.amount),
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w900,
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 14,
-                    color: isDark ? Colors.white24 : Colors.black26,
-                  ),
-                ],
+              // Montant centré verticalement sans flèche
+              Text(
+                currencyFormat.format(account.amount),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                  color: Theme.of(context).textTheme.bodyLarge?.color,
+                ),
               ),
             ],
           ),

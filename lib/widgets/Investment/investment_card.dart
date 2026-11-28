@@ -164,6 +164,7 @@ class InvestmentCard extends StatelessWidget {
             ],
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               // Logo banque compact
               Container(
@@ -206,26 +207,14 @@ class InvestmentCard extends StatelessWidget {
                   ],
                 ),
               ),
-              // Montant + Flèche
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    _formatAmount(displayValue),
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w900,
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 14,
-                    color: isDark ? Colors.white24 : Colors.black26,
-                  ),
-                ],
+              // Montant centré verticalement sans flèche
+              Text(
+                _formatAmount(displayValue),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                  color: Theme.of(context).textTheme.bodyLarge?.color,
+                ),
               ),
             ],
           ),
