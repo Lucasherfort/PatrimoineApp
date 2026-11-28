@@ -17,9 +17,8 @@ class RealEstateAsset {
 
   factory RealEstateAsset.fromJson(Map<String, dynamic> json) {
     dynamic catRaw = json['real_estate_category'];
-    final category = catRaw is List
-        ? catRaw.first
-        : catRaw as Map<String, dynamic>?;
+    final category =
+        catRaw is List ? catRaw.first : catRaw as Map<String, dynamic>?;
 
     return RealEstateAsset(
       id: json['id'],

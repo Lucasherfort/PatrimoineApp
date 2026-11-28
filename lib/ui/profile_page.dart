@@ -82,9 +82,8 @@ class _ProfilePageState extends State<ProfilePage> {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: isDark
-          ? const Color(0xFF060B26)
-          : const Color(0xFFF8FAFC),
+      backgroundColor:
+          isDark ? const Color(0xFF060B26) : const Color(0xFFF8FAFC),
       body: Stack(
         children: [
           // --- BACKGROUND HALOS ---
@@ -141,20 +140,15 @@ class _ProfilePageState extends State<ProfilePage> {
                               Text(
                                 l10n.account,
                                 style: TextStyle(
-                                  color: isDark
-                                      ? Colors.white38
-                                      : Colors.black38,
+                                  color:
+                                      isDark ? Colors.white38 : Colors.black38,
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                   letterSpacing: 1.1,
                                 ),
                               ),
                               Text(
-                                Supabase
-                                        .instance
-                                        .client
-                                        .auth
-                                        .currentUser
+                                Supabase.instance.client.auth.currentUser
                                         ?.email ??
                                     "Utilisateur",
                                 style: TextStyle(
@@ -247,9 +241,8 @@ class _ProfilePageState extends State<ProfilePage> {
         Text(
           l10n.navProfile.toUpperCase(),
           style: TextStyle(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.4)
-                : Colors.black38,
+            color:
+                isDark ? Colors.white.withValues(alpha: 0.4) : Colors.black38,
             fontSize: 10,
             fontWeight: FontWeight.w900,
             letterSpacing: 1.5,
@@ -319,8 +312,7 @@ class _ProfilePageState extends State<ProfilePage> {
             fontSize: 12,
           ),
         ),
-        trailing:
-            trailing ??
+        trailing: trailing ??
             Icon(
               Icons.chevron_right,
               color: isDark ? Colors.white24 : Colors.black26,

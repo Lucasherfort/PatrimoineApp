@@ -157,16 +157,16 @@ class _AddPositionDialogState extends State<AddPositionDialog> {
                         child: CircularProgressIndicator(color: colorPurple),
                       )
                     : _errorMessage != null
-                    ? Center(
-                        child: Text(
-                          _errorMessage!,
-                          style: const TextStyle(color: Colors.white54),
-                        ),
-                      )
-                    : SingleChildScrollView(
-                        padding: const EdgeInsets.only(bottom: 20),
-                        child: _buildMainContent(context),
-                      ),
+                        ? Center(
+                            child: Text(
+                              _errorMessage!,
+                              style: const TextStyle(color: Colors.white54),
+                            ),
+                          )
+                        : SingleChildScrollView(
+                            padding: const EdgeInsets.only(bottom: 20),
+                            child: _buildMainContent(context),
+                          ),
               ),
               // Bloc de configuration + Bouton Valider
               if (_selectedPosition != null)
@@ -294,7 +294,7 @@ class _AddPositionDialogState extends State<AddPositionDialog> {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: _filteredPositions.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 8),
+      separatorBuilder: (context, index) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final position = _filteredPositions[index];
         final isSelected = position == _selectedPosition;
@@ -306,9 +306,8 @@ class _AddPositionDialogState extends State<AddPositionDialog> {
               : () {
                   setState(() {
                     _selectedPosition = position;
-                    _pruController.text = position.price
-                        .toStringAsFixed(2)
-                        .replaceAll('.', ',');
+                    _pruController.text =
+                        position.price.toStringAsFixed(2).replaceAll('.', ',');
                   });
                 },
           borderRadius: BorderRadius.circular(16),
@@ -323,8 +322,8 @@ class _AddPositionDialogState extends State<AddPositionDialog> {
                 color: isSelected
                     ? colorPurple
                     : (isDark
-                          ? Colors.white.withValues(alpha: 0.05)
-                          : Colors.black.withValues(alpha: 0.05)),
+                        ? Colors.white.withValues(alpha: 0.05)
+                        : Colors.black.withValues(alpha: 0.05)),
                 width: 1.5,
               ),
             ),
@@ -498,8 +497,7 @@ class _AddPositionDialogState extends State<AddPositionDialog> {
       _quantityController.text.replaceAll(',', '.'),
     );
     final pru = double.tryParse(_pruController.text.replaceAll(',', '.'));
-    final bool isFormValid =
-        _selectedPosition != null &&
+    final bool isFormValid = _selectedPosition != null &&
         quantity != null &&
         quantity > 0 &&
         pru != null &&

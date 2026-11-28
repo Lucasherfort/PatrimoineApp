@@ -42,8 +42,8 @@ class _RealEstateSimulatorPageState extends State<RealEstateSimulatorPage> {
     if (mounted) {
       setState(() {
         if (manager.monthlyNetSalary > 0) {
-          _monthlyPaymentController.text = (manager.monthlyNetSalary * 0.35)
-              .toStringAsFixed(0);
+          _monthlyPaymentController.text =
+              (manager.monthlyNetSalary * 0.35).toStringAsFixed(0);
         }
       });
     }
@@ -119,17 +119,15 @@ class _RealEstateSimulatorPageState extends State<RealEstateSimulatorPage> {
 
     if (_isLoading) {
       return Scaffold(
-        backgroundColor: isDark
-            ? const Color(0xFF060B26)
-            : const Color(0xFFF8FAFC),
+        backgroundColor:
+            isDark ? const Color(0xFF060B26) : const Color(0xFFF8FAFC),
         body: const Center(child: CircularProgressIndicator(color: colorBlue)),
       );
     }
 
     return Scaffold(
-      backgroundColor: isDark
-          ? const Color(0xFF060B26)
-          : const Color(0xFFF8FAFC),
+      backgroundColor:
+          isDark ? const Color(0xFF060B26) : const Color(0xFFF8FAFC),
       body: Stack(
         children: [
           // --- EFFET DE FOND (Halos) ---
@@ -172,9 +170,8 @@ class _RealEstateSimulatorPageState extends State<RealEstateSimulatorPage> {
                         onPressed: () => Navigator.pop(context),
                         icon: Icon(
                           Icons.arrow_back_ios_new_rounded,
-                          color: isDark
-                              ? Colors.white
-                              : const Color(0xFF0F172A),
+                          color:
+                              isDark ? Colors.white : const Color(0xFF0F172A),
                           size: 20,
                         ),
                         padding: EdgeInsets.zero,
@@ -240,7 +237,8 @@ class _RealEstateSimulatorPageState extends State<RealEstateSimulatorPage> {
                           context,
                           label: AppLocalizations.of(
                             context,
-                          )!.personalDownPayment,
+                          )!
+                              .personalDownPayment,
                           controller: _downPaymentController,
                           icon: Icons.savings_outlined,
                         ),

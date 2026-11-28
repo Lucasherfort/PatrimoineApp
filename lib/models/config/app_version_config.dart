@@ -18,8 +18,7 @@ class AppVersionConfig {
 
   factory AppVersionConfig.fromMap(Map<String, dynamic> map) {
     final rawMaintenance = map['is_maintenance'];
-    final isMaintenance =
-        rawMaintenance == true ||
+    final isMaintenance = rawMaintenance == true ||
         rawMaintenance == 1 ||
         (rawMaintenance is String && rawMaintenance.toLowerCase() == 'true');
 
@@ -48,9 +47,8 @@ class AppVersionConfig {
     final v1Parts = v1.split('.').map(int.parse).toList();
     final v2Parts = v2.split('.').map(int.parse).toList();
 
-    final maxLength = v1Parts.length > v2Parts.length
-        ? v1Parts.length
-        : v2Parts.length;
+    final maxLength =
+        v1Parts.length > v2Parts.length ? v1Parts.length : v2Parts.length;
 
     for (int i = 0; i < maxLength; i++) {
       final p1 = i < v1Parts.length ? v1Parts[i] : 0;

@@ -20,8 +20,8 @@ class SavingsAccount {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'savingsAccountTypeId': savingsAccountTypeId,
-    'bankId': bankId,
-  };
+        'id': id,
+        'savingsAccountTypeId': savingsAccountTypeId,
+        'bankId': bankId,
+      };
 }

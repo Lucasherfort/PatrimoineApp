@@ -72,8 +72,8 @@ class _PatrimoineHeaderState extends State<PatrimoineHeader> {
 
     final double yieldValue = widget.netPatrimoine > 0
         ? ((widget.patrimoineTotal - widget.netPatrimoine) /
-                  widget.netPatrimoine) *
-              100
+                widget.netPatrimoine) *
+            100
         : 0;
 
     final Color positiveColor = isDark ? colorGreenFlash : colorGreenDark;
@@ -151,9 +151,8 @@ class _PatrimoineHeaderState extends State<PatrimoineHeader> {
                             color: yieldValue >= 0
                                 ? positiveColor.withValues(alpha: 0.1)
                                 : negativeColor.withValues(alpha: 0.1),
-                            textColor: yieldValue >= 0
-                                ? positiveColor
-                                : negativeColor,
+                            textColor:
+                                yieldValue >= 0 ? positiveColor : negativeColor,
                           ),
                         ),
                       ],
@@ -421,11 +420,9 @@ class _PatrimoineHeaderState extends State<PatrimoineHeader> {
                           subtitle: widget.historicalInvestmentDate != null
                               ? "${widget.historicalInvestmentDate!.substring(8, 10)}/${widget.historicalInvestmentDate!.substring(5, 7)}"
                               : null,
-                          diff:
-                              widget.portfolioValue -
+                          diff: widget.portfolioValue -
                               widget.historicalInvestmentValue!,
-                          percentage:
-                              ((widget.portfolioValue -
+                          percentage: ((widget.portfolioValue -
                                       widget.historicalInvestmentValue!) /
                                   widget.historicalInvestmentValue!) *
                               100,
@@ -478,8 +475,8 @@ class _PatrimoineHeaderState extends State<PatrimoineHeader> {
     final Color color = isNeutral
         ? (isDark ? Colors.white38 : Colors.black38)
         : (isPositive
-              ? (isDark ? colorGreenFlash : colorGreenDark)
-              : const Color(0xFFFF5F5F));
+            ? (isDark ? colorGreenFlash : colorGreenDark)
+            : const Color(0xFFFF5F5F));
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -528,8 +525,8 @@ class _PatrimoineHeaderState extends State<PatrimoineHeader> {
                   child: Text(
                     _isVisible
                         ? (isNeutral
-                              ? "0,00 € (0,00%)"
-                              : "${isPositive ? '+' : ''}${_formatAmount(diff)} € (${percentage >= 0 ? '+' : ''}${percentage.toStringAsFixed(2)}%)")
+                            ? "0,00 € (0,00%)"
+                            : "${isPositive ? '+' : ''}${_formatAmount(diff)} € (${percentage >= 0 ? '+' : ''}${percentage.toStringAsFixed(2)}%)")
                         : "•••• € (••%)",
                     style: TextStyle(
                       color:

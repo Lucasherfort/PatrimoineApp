@@ -95,10 +95,14 @@ class _MainNavigationState extends State<MainNavigation> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _buildNavItem(0, Icons.business_center_rounded, l10n.navHome, isDark),
-                  _buildNavItem(1, Icons.bar_chart_rounded, l10n.navAnalysis, isDark),
-                  _buildNavItem(2, Icons.pie_chart_rounded, l10n.navBudget, isDark),
-                  _buildNavItem(3, Icons.rocket_launch_rounded, l10n.navSimulators, isDark),
+                  _buildNavItem(
+                      0, Icons.business_center_rounded, l10n.navHome, isDark),
+                  _buildNavItem(
+                      1, Icons.bar_chart_rounded, l10n.navAnalysis, isDark),
+                  _buildNavItem(
+                      2, Icons.pie_chart_rounded, l10n.navBudget, isDark),
+                  _buildNavItem(3, Icons.rocket_launch_rounded,
+                      l10n.navSimulators, isDark),
                   _buildNavItem(4, Icons.menu_rounded, l10n.navProfile, isDark),
                 ],
               ),
@@ -118,7 +122,8 @@ class _MainNavigationState extends State<MainNavigation> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeInOut,
-        padding: EdgeInsets.symmetric(horizontal: isSelected ? 14 : 10, vertical: 8),
+        padding:
+            EdgeInsets.symmetric(horizontal: isSelected ? 14 : 10, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected
               ? colorPrimary.withValues(alpha: 0.15)

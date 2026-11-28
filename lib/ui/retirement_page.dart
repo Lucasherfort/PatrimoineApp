@@ -101,9 +101,8 @@ class _RetirementPageState extends State<RetirementPage> {
     }
 
     return Scaffold(
-      backgroundColor: isDark
-          ? const Color(0xFF060B26)
-          : const Color(0xFFF8FAFC),
+      backgroundColor:
+          isDark ? const Color(0xFF060B26) : const Color(0xFFF8FAFC),
       body: Stack(
         children: [
           // --- BACKGROUND HALOS ---
@@ -152,8 +151,8 @@ class _RetirementPageState extends State<RetirementPage> {
                     ? incomeToFinance / (manager.retirementSwr / 100)
                     : 0.0;
 
-                final double remainingToBuild = (targetWealth - _currentWealth)
-                    .clamp(0.0, double.infinity);
+                final double remainingToBuild =
+                    (targetWealth - _currentWealth).clamp(0.0, double.infinity);
                 final double progression = targetWealth > 0
                     ? (_currentWealth / targetWealth).clamp(0.0, 1.0)
                     : 1.0;
@@ -243,7 +242,8 @@ class _RetirementPageState extends State<RetirementPage> {
                               context,
                               label: AppLocalizations.of(
                                 context,
-                              )!.desiredIncome,
+                              )!
+                                  .desiredIncome,
                               controller: _incomeController,
                               onChanged: (val) {
                                 final d = double.tryParse(val) ?? 0.0;
@@ -259,7 +259,8 @@ class _RetirementPageState extends State<RetirementPage> {
                                     context,
                                     label: AppLocalizations.of(
                                       context,
-                                    )!.estimatedPension,
+                                    )!
+                                        .estimatedPension,
                                     controller: _pensionController,
                                     onChanged: (val) {
                                       final d = double.tryParse(val) ?? 0.0;
@@ -298,7 +299,8 @@ class _RetirementPageState extends State<RetirementPage> {
                               context,
                               title: AppLocalizations.of(
                                 context,
-                              )!.needAndTarget,
+                              )!
+                                  .needAndTarget,
                               padding: const EdgeInsets.all(16),
                               child: Column(
                                 children: [
@@ -312,7 +314,8 @@ class _RetirementPageState extends State<RetirementPage> {
                                             Text(
                                               AppLocalizations.of(
                                                 context,
-                                              )!.toFinance,
+                                              )!
+                                                  .toFinance,
                                               style: TextStyle(
                                                 color: isDark
                                                     ? Colors.white24
@@ -352,7 +355,8 @@ class _RetirementPageState extends State<RetirementPage> {
                                             Text(
                                               AppLocalizations.of(
                                                 context,
-                                              )!.targetCapital,
+                                              )!
+                                                  .targetCapital,
                                               style: TextStyle(
                                                 color: isDark
                                                     ? Colors.white24
@@ -380,7 +384,8 @@ class _RetirementPageState extends State<RetirementPage> {
                                     Text(
                                       AppLocalizations.of(
                                         context,
-                                      )!.capitalGenerationInfo(
+                                      )!
+                                          .capitalGenerationInfo(
                                         manager.retirementSwr.toStringAsFixed(
                                           1,
                                         ),
@@ -399,7 +404,8 @@ class _RetirementPageState extends State<RetirementPage> {
                                     Text(
                                       AppLocalizations.of(
                                         context,
-                                      )!.pensionCoversGoal,
+                                      )!
+                                          .pensionCoversGoal,
                                       style: const TextStyle(
                                         color: Colors.green,
                                         fontSize: 10,
@@ -449,8 +455,8 @@ class _RetirementPageState extends State<RetirementPage> {
                                             ),
                                       valueColor:
                                           const AlwaysStoppedAnimation<Color>(
-                                            Color(0xFF0D71EE),
-                                          ),
+                                        Color(0xFF0D71EE),
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(height: 8),
@@ -461,7 +467,8 @@ class _RetirementPageState extends State<RetirementPage> {
                                       Text(
                                         AppLocalizations.of(
                                           context,
-                                        )!.reachedPercent(
+                                        )!
+                                            .reachedPercent(
                                           (progression * 100).toInt(),
                                         ),
                                         style: const TextStyle(
@@ -474,7 +481,8 @@ class _RetirementPageState extends State<RetirementPage> {
                                         Text(
                                           AppLocalizations.of(
                                             context,
-                                          )!.remainingAmount(
+                                          )!
+                                              .remainingAmount(
                                             _formatter.format(remainingToBuild),
                                           ),
                                           style: TextStyle(
@@ -532,7 +540,8 @@ class _RetirementPageState extends State<RetirementPage> {
                                       Text(
                                         AppLocalizations.of(
                                           context,
-                                        )!.retirementInsurance,
+                                        )!
+                                            .retirementInsurance,
                                         style: TextStyle(
                                           color: isDark
                                               ? Colors.white70
@@ -544,7 +553,8 @@ class _RetirementPageState extends State<RetirementPage> {
                                       Text(
                                         AppLocalizations.of(
                                           context,
-                                        )!.estimatePensionOfficialSite,
+                                        )!
+                                            .estimatePensionOfficialSite,
                                         style: TextStyle(
                                           color: isDark
                                               ? Colors.white24
@@ -557,9 +567,8 @@ class _RetirementPageState extends State<RetirementPage> {
                                 ),
                                 Icon(
                                   Icons.open_in_new_rounded,
-                                  color: isDark
-                                      ? Colors.white12
-                                      : Colors.black12,
+                                  color:
+                                      isDark ? Colors.white12 : Colors.black12,
                                   size: 16,
                                 ),
                               ],

@@ -102,9 +102,8 @@ class _RealEstateDetailPageState extends State<RealEstateDetailPage> {
       _currentLabel = l.isNotEmpty ? l : _lastSavedLabel;
       _hasChanges = a != _lastSavedAmount || l != _lastSavedLabel;
       if (_closeAccountAfterTransfer) {
-        _transferAmountController.text = a
-            .toStringAsFixed(2)
-            .replaceAll('.', ',');
+        _transferAmountController.text =
+            a.toStringAsFixed(2).replaceAll('.', ',');
       }
     });
   }
@@ -194,9 +193,9 @@ class _RealEstateDetailPageState extends State<RealEstateDetailPage> {
     final transferAmount = _closeAccountAfterTransfer
         ? _currentAmount
         : (double.tryParse(
-                _transferAmountController.text.replaceAll(',', '.'),
-              ) ??
-              0.0);
+              _transferAmountController.text.replaceAll(',', '.'),
+            ) ??
+            0.0);
 
     if (transferAmount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -315,9 +314,8 @@ class _RealEstateDetailPageState extends State<RealEstateDetailPage> {
         }
       },
       child: Scaffold(
-        backgroundColor: isDark
-            ? const Color(0xFF060B26)
-            : const Color(0xFFF8FAFC),
+        backgroundColor:
+            isDark ? const Color(0xFF060B26) : const Color(0xFFF8FAFC),
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,

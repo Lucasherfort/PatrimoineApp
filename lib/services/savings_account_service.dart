@@ -12,8 +12,7 @@ class SavingsAccountService {
 
   // ─── Sélects ──────────────────────────────────────────────────────────────
 
-  static const _selectAccounts =
-      '''
+  static const _selectAccounts = '''
     ${UserSavingsAccountTable.id},
     ${UserSavingsAccountTable.principal},
     ${UserSavingsAccountTable.interest},
@@ -64,16 +63,13 @@ class SavingsAccountService {
     required bool automaticInterestCalculation,
   }) async {
     try {
-      await _supabase
-          .from(UserSavingsAccountTable.tableName)
-          .update({
-            UserSavingsAccountTable.principal: principal,
-            UserSavingsAccountTable.interest: interest,
-            UserSavingsAccountTable.automaticInterestCalculation:
-                automaticInterestCalculation,
-            UserSavingsAccountTable.updatedAt: DateTime.now().toIso8601String(),
-          })
-          .eq(UserSavingsAccountTable.id, savingsAccountId);
+      await _supabase.from(UserSavingsAccountTable.tableName).update({
+        UserSavingsAccountTable.principal: principal,
+        UserSavingsAccountTable.interest: interest,
+        UserSavingsAccountTable.automaticInterestCalculation:
+            automaticInterestCalculation,
+        UserSavingsAccountTable.updatedAt: DateTime.now().toIso8601String(),
+      }).eq(UserSavingsAccountTable.id, savingsAccountId);
 
       return true;
     } catch (e) {
@@ -139,8 +135,7 @@ class SavingsAccountService {
           .eq(SavingsSourceTable.savingsCategoryId, savingsCategoryId)
           .maybeSingle();
 
-      final sourceId =
-          existingSource?[SavingsSourceTable.id] ??
+      final sourceId = existingSource?[SavingsSourceTable.id] ??
           (await _supabase
               .from(SavingsSourceTable.tableName)
               .insert({
@@ -184,9 +179,8 @@ class SavingsAccountService {
       }
 
       dynamic bankRaw = source[BanksTable.tableName];
-      final bank = bankRaw is List
-          ? bankRaw.first
-          : bankRaw as Map<String, dynamic>?;
+      final bank =
+          bankRaw is List ? bankRaw.first : bankRaw as Map<String, dynamic>?;
 
       if (bank == null) {
         throw Exception(
@@ -212,16 +206,16 @@ class SavingsAccountService {
         logoUrl: _resolveLogoUrl(bank[BanksTable.icon] as String?),
         principal:
             (item[UserSavingsAccountTable.principal] as num?)?.toDouble() ??
-            0.0,
+                0.0,
         interest:
             (item[UserSavingsAccountTable.interest] as num?)?.toDouble() ?? 0.0,
-        interestRate: (category[SavingsCategoryTable.interestRate] as num?)
-            ?.toDouble(),
+        interestRate:
+            (category[SavingsCategoryTable.interestRate] as num?)?.toDouble(),
         ceiling: (category[SavingsCategoryTable.ceiling] as num?)?.toDouble(),
         automaticInterestCalculation:
             (item[UserSavingsAccountTable.automaticInterestCalculation]
-                as bool?) ??
-            false,
+                    as bool?) ??
+                false,
       );
     } catch (e) {
       debugPrint('ERREUR _mapToView Savings: $e');

@@ -62,15 +62,12 @@ class BudgetService {
     required double amount,
     bool isRecurring = true,
   }) async {
-    await _supabase
-        .from(BudgetItemTable.tableName)
-        .update({
-          BudgetItemTable.categoryId: categoryId,
-          BudgetItemTable.label: label,
-          BudgetItemTable.amount: amount,
-          BudgetItemTable.isRecurring: isRecurring,
-        })
-        .eq('id', id);
+    await _supabase.from(BudgetItemTable.tableName).update({
+      BudgetItemTable.categoryId: categoryId,
+      BudgetItemTable.label: label,
+      BudgetItemTable.amount: amount,
+      BudgetItemTable.isRecurring: isRecurring,
+    }).eq('id', id);
   }
 
   Future<void> deleteBudgetItem(String id) async {

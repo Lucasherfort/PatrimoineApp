@@ -68,8 +68,8 @@ class _WithdrawalSimulatorPageState extends State<WithdrawalSimulatorPage> {
         monthlyInv = profileManager.monthlyInvestment;
       }
       if ((monthlyInv ?? 0.0) <= 0) {
-        monthlyInv = await patrimoineService
-            .calculateEstimatedMonthlyInvestment();
+        monthlyInv =
+            await patrimoineService.calculateEstimatedMonthlyInvestment();
       }
       if ((monthlyInv ?? 0.0) <= 0) {
         monthlyInv = 500.0;
@@ -92,9 +92,8 @@ class _WithdrawalSimulatorPageState extends State<WithdrawalSimulatorPage> {
   }
 
   void _recalculateInitialCapitalForAge(double targetAge) {
-    final int accumulationYears = (targetAge - _currentAgeBaseline)
-        .clamp(1, 60)
-        .round();
+    final int accumulationYears =
+        (targetAge - _currentAgeBaseline).clamp(1, 60).round();
     const double compoundRate = 7.0; // 7% annuel composé
     double futureValue = _basePatrimoine;
     double monthlyRate = compoundRate / 100 / 12;
@@ -175,9 +174,8 @@ class _WithdrawalSimulatorPageState extends State<WithdrawalSimulatorPage> {
     final List<Map<String, dynamic>> yearlyData = results['yearlyData'];
 
     return Scaffold(
-      backgroundColor: isDark
-          ? const Color(0xFF0F172A)
-          : const Color(0xFFF8FAFC),
+      backgroundColor:
+          isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -282,9 +280,8 @@ class _WithdrawalSimulatorPageState extends State<WithdrawalSimulatorPage> {
                         Text(
                           _currency.format(finalCapital),
                           style: TextStyle(
-                            color: isDark
-                                ? Colors.white
-                                : const Color(0xFF0F172A),
+                            color:
+                                isDark ? Colors.white : const Color(0xFF0F172A),
                             fontSize: 34,
                             fontWeight: FontWeight.w900,
                             letterSpacing: -1.0,
@@ -353,9 +350,8 @@ class _WithdrawalSimulatorPageState extends State<WithdrawalSimulatorPage> {
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
-                            color: isDark
-                                ? Colors.white
-                                : const Color(0xFF0F172A),
+                            color:
+                                isDark ? Colors.white : const Color(0xFF0F172A),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -424,7 +420,7 @@ class _WithdrawalSimulatorPageState extends State<WithdrawalSimulatorPage> {
                             setState(() {
                               _initialCapital =
                                   double.tryParse(val.replaceAll(',', '.')) ??
-                                  0.0;
+                                      0.0;
                             });
                           },
                         ),
@@ -447,8 +443,8 @@ class _WithdrawalSimulatorPageState extends State<WithdrawalSimulatorPage> {
                                   color: _isPercentageMode
                                       ? colorPrimary
                                       : (isDark
-                                            ? Colors.white70
-                                            : Colors.black87),
+                                          ? Colors.white70
+                                          : Colors.black87),
                                 ),
                               ),
                             ),
@@ -467,8 +463,8 @@ class _WithdrawalSimulatorPageState extends State<WithdrawalSimulatorPage> {
                                   color: !_isPercentageMode
                                       ? colorPrimary
                                       : (isDark
-                                            ? Colors.white70
-                                            : Colors.black87),
+                                          ? Colors.white70
+                                          : Colors.black87),
                                 ),
                               ),
                             ),
@@ -484,9 +480,8 @@ class _WithdrawalSimulatorPageState extends State<WithdrawalSimulatorPage> {
                                 "Taux de retrait annuel",
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: isDark
-                                      ? Colors.white70
-                                      : Colors.black87,
+                                  color:
+                                      isDark ? Colors.white70 : Colors.black87,
                                 ),
                               ),
                               Text(
@@ -515,9 +510,8 @@ class _WithdrawalSimulatorPageState extends State<WithdrawalSimulatorPage> {
                                 "Retrait annuel fixe",
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: isDark
-                                      ? Colors.white70
-                                      : Colors.black87,
+                                  color:
+                                      isDark ? Colors.white70 : Colors.black87,
                                 ),
                               ),
                               Text(

@@ -20,9 +20,9 @@ class InvestmentAccount {
       );
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'cap': cap,
-    'bankId': bankId,
-  };
+        'id': id,
+        'name': name,
+        'cap': cap,
+        'bankId': bankId,
+      };
 }

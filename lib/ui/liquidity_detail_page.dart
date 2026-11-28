@@ -142,8 +142,8 @@ class _LiquidityDetailPageState extends State<LiquidityDetailPage> {
       }
 
       // 3. Comptes investissement de type PEA
-      final investments = await _investmentService
-          .getInvestmentAccountsForUserWithPrices();
+      final investments =
+          await _investmentService.getInvestmentAccountsForUserWithPrices();
       for (final acc in investments) {
         if (acc.sourceName.toUpperCase().contains('PEA')) {
           list.add(
@@ -286,7 +286,8 @@ class _LiquidityDetailPageState extends State<LiquidityDetailPage> {
             return Container(
               decoration: BoxDecoration(
                 color: Theme.of(context).cardColor,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(28)),
               ),
               padding: EdgeInsets.only(
                 left: 24,
@@ -340,7 +341,8 @@ class _LiquidityDetailPageState extends State<LiquidityDetailPage> {
                   else ...[
                     const Text(
                       "Compte destinataire",
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                      style:
+                          TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 8),
                     DropdownButtonFormField<TransferDestinationAccount>(
@@ -361,7 +363,9 @@ class _LiquidityDetailPageState extends State<LiquidityDetailPage> {
                               Icon(
                                 dest.icon,
                                 size: 18,
-                                color: isDark ? Colors.amber.shade300 : colorBlueMain,
+                                color: isDark
+                                    ? Colors.amber.shade300
+                                    : colorBlueMain,
                               ),
                               const SizedBox(width: 10),
                               Expanded(
@@ -383,13 +387,16 @@ class _LiquidityDetailPageState extends State<LiquidityDetailPage> {
                     const SizedBox(height: 16),
                     const Text(
                       "Montant à transférer (€)",
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                      style:
+                          TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 8),
                     TextField(
                       controller: transferController,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 18),
                       decoration: InputDecoration(
                         suffixText: "€",
                         filled: true,
@@ -411,15 +418,18 @@ class _LiquidityDetailPageState extends State<LiquidityDetailPage> {
                             borderRadius: BorderRadius.circular(16),
                           ),
                         ),
-                        onPressed: isTransferringModalLoading(isTransferringModal)
+                        onPressed: isTransferringModalLoading(
+                                isTransferringModal)
                             ? null
                             : () async {
                                 final amount = double.tryParse(
-                                      transferController.text.replaceAll(',', '.'),
+                                      transferController.text
+                                          .replaceAll(',', '.'),
                                     ) ??
                                     0.0;
                                 if (amount <= 0 || amount > _currentAmount) {
-                                  _showError("Montant invalide ou supérieur au solde.");
+                                  _showError(
+                                      "Montant invalide ou supérieur au solde.");
                                   return;
                                 }
 
@@ -430,7 +440,8 @@ class _LiquidityDetailPageState extends State<LiquidityDetailPage> {
                         icon: const Icon(Icons.send_rounded, size: 20),
                         label: const Text(
                           "EFFECTUER LE VIREMENT",
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 15),
                         ),
                       ),
                     ),
@@ -447,7 +458,8 @@ class _LiquidityDetailPageState extends State<LiquidityDetailPage> {
   bool isTransferringModalLoading(bool val) => val || _isTransferring;
 
   Future<void> _executeTransferModal(double transferAmount) async {
-    _transferAmountController.text = transferAmount.toStringAsFixed(2).replaceAll('.', ',');
+    _transferAmountController.text =
+        transferAmount.toStringAsFixed(2).replaceAll('.', ',');
     await _performTransfer();
   }
 
@@ -456,7 +468,7 @@ class _LiquidityDetailPageState extends State<LiquidityDetailPage> {
 
     final transferAmount =
         double.tryParse(_transferAmountController.text.replaceAll(',', '.')) ??
-        0.0;
+            0.0;
 
     if (transferAmount <= 0) {
       _showError('Veuillez entrer un montant valide supérieur à 0 €');
@@ -514,12 +526,10 @@ class _LiquidityDetailPageState extends State<LiquidityDetailPage> {
       widget.account.amount = newSourceAmount;
       _currentAmount = newSourceAmount;
       _lastSavedAmount = newSourceAmount;
-      _amountController.text = newSourceAmount
-          .toStringAsFixed(2)
-          .replaceAll('.', ',');
-      _transferAmountController.text = newSourceAmount
-          .toStringAsFixed(2)
-          .replaceAll('.', ',');
+      _amountController.text =
+          newSourceAmount.toStringAsFixed(2).replaceAll('.', ',');
+      _transferAmountController.text =
+          newSourceAmount.toStringAsFixed(2).replaceAll('.', ',');
 
       _hasSavedAtLeastOnce = true;
 
@@ -613,9 +623,8 @@ class _LiquidityDetailPageState extends State<LiquidityDetailPage> {
         Text(
           "SOLDE DISPONIBLE",
           style: TextStyle(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.5)
-                : Colors.black54,
+            color:
+                isDark ? Colors.white.withValues(alpha: 0.5) : Colors.black54,
             fontSize: 13,
             fontWeight: FontWeight.w600,
             letterSpacing: 1.5,

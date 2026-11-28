@@ -24,10 +24,10 @@ class PatrimoineType {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'categoryId': categoryId,
-    'name': name,
-    'description': description,
-    'entityType': entityType,
-  };
+        'id': id,
+        'categoryId': categoryId,
+        'name': name,
+        'description': description,
+        'entityType': entityType,
+      };
 }

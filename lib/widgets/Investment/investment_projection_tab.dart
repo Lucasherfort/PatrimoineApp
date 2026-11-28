@@ -55,9 +55,8 @@ class _InvestmentProjectionTabState extends State<InvestmentProjectionTab> {
     _pnlController = TextEditingController(text: _pastPnL.toStringAsFixed(0));
 
     final profile = FinancialProfileManager();
-    _monthlyContribution = profile.monthlyInvestment > 0
-        ? profile.monthlyInvestment
-        : 200.0;
+    _monthlyContribution =
+        profile.monthlyInvestment > 0 ? profile.monthlyInvestment : 200.0;
 
     // Default horizon calculation
     if (widget.openedAt != null) {
@@ -110,9 +109,8 @@ class _InvestmentProjectionTabState extends State<InvestmentProjectionTab> {
       _pnlController.text = _pastPnL.toStringAsFixed(0);
 
       final profile = FinancialProfileManager();
-      _monthlyContribution = profile.monthlyInvestment > 0
-          ? profile.monthlyInvestment
-          : 200.0;
+      _monthlyContribution =
+          profile.monthlyInvestment > 0 ? profile.monthlyInvestment : 200.0;
       _dcaController.text = _monthlyContribution.toStringAsFixed(0);
 
       _annualRate = 6.0;
@@ -188,9 +186,8 @@ class _InvestmentProjectionTabState extends State<InvestmentProjectionTab> {
     final projections = _calculateProjections();
     final finalPoint = projections.last;
     final totalEffort = finalPoint.savingsEffort;
-    final limitReachedYear = widget.isPeaCapped
-        ? _findLimitReachedYear(projections)
-        : null;
+    final limitReachedYear =
+        widget.isPeaCapped ? _findLimitReachedYear(projections) : null;
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -432,9 +429,8 @@ class _InvestmentProjectionTabState extends State<InvestmentProjectionTab> {
           show: true,
           drawVerticalLine: false,
           getDrawingHorizontalLine: (val) => FlLine(
-            color: isDark
-                ? Colors.white10
-                : Colors.black.withValues(alpha: 0.05),
+            color:
+                isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
             strokeWidth: 1,
           ),
         ),

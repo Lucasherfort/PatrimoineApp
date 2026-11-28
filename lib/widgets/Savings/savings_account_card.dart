@@ -34,7 +34,9 @@ class SavingsAccountCard extends StatelessWidget {
             color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.04),
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : Colors.black.withValues(alpha: 0.04),
             ),
             boxShadow: [
               BoxShadow(
@@ -109,8 +111,8 @@ class SavingsAccountCard extends StatelessWidget {
       PageRouteBuilder(
         barrierColor: Theme.of(context).scaffoldBackgroundColor,
         transitionDuration: const Duration(milliseconds: 280),
-        pageBuilder: (_, _, _) => SavingsDetailPage(account: account),
-        transitionsBuilder: (_, animation, _, child) {
+        pageBuilder: (context, a, b) => SavingsDetailPage(account: account),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
           final tween = Tween<Offset>(
             begin: const Offset(1, 0),
             end: Offset.zero,
