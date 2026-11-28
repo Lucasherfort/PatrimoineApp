@@ -50,8 +50,8 @@ class _CompoundInterestSimulatorPageState
         monthlyInv = profileManager.monthlyInvestment;
       }
       if (monthlyInv <= 0) {
-        monthlyInv = await patrimoineService
-            .calculateEstimatedMonthlyInvestment();
+        monthlyInv =
+            await patrimoineService.calculateEstimatedMonthlyInvestment();
       }
       if (monthlyInv <= 0) {
         monthlyInv = 500.0;
@@ -128,9 +128,8 @@ class _CompoundInterestSimulatorPageState
     final List<Map<String, dynamic>> breakdown = results['yearlyBreakdown'];
 
     return Scaffold(
-      backgroundColor: isDark
-          ? const Color(0xFF060B26)
-          : const Color(0xFFF8FAFC),
+      backgroundColor:
+          isDark ? const Color(0xFF060B26) : const Color(0xFFF8FAFC),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -420,9 +419,8 @@ class _CompoundInterestSimulatorPageState
           show: true,
           drawVerticalLine: false,
           getDrawingHorizontalLine: (val) => FlLine(
-            color: isDark
-                ? Colors.white10
-                : Colors.black.withValues(alpha: 0.05),
+            color:
+                isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
             strokeWidth: 1,
           ),
         ),

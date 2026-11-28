@@ -12,10 +12,8 @@ class AppVersionService {
 
   /// Récupère la configuration de version depuis Supabase
   Future<AppVersionConfig> getVersionConfig() async {
-    final response = await _supabase
-        .from(AppVersionTable.tableName)
-        .select()
-        .single();
+    final response =
+        await _supabase.from(AppVersionTable.tableName).select().single();
 
     return AppVersionConfig.fromMap(response);
   }
@@ -34,8 +32,7 @@ class AppVersionService {
       if (config.isMaintenance) {
         return AppStatus(
           status: AppStatusType.maintenance,
-          message:
-              config.maintenanceMessage ??
+          message: config.maintenanceMessage ??
               'L\'application est en maintenance. Veuillez réessayer plus tard.',
           apkUrl: config.apkUrl, // 👈 Ajouter ici
         );
@@ -45,8 +42,7 @@ class AppVersionService {
       if (config.isUpdateRequired(currentAppVersion)) {
         return AppStatus(
           status: AppStatusType.updateRequired,
-          message:
-              config.updateMessage ??
+          message: config.updateMessage ??
               'Une mise à jour obligatoire est disponible. Veuillez mettre à jour l\'application.',
           latestVersion: config.currentVersion,
           apkUrl: config.apkUrl, // 👈 Ajouter ici

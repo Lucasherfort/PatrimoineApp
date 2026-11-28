@@ -69,22 +69,22 @@ class HomePageState extends State<HomePage> {
     setState(() => isLoading = true);
 
     try {
-      final total = await _patrimoineService
-          .getPatrimoineGross(); // 👈 Toujours brut
+      final total =
+          await _patrimoineService.getPatrimoineGross(); // 👈 Toujours brut
       final netEstimated = await _patrimoineService
           .getPatrimoineNetEstimated(); // 👈 Calculé à part
       final liquidity = await _patrimoineService.hasLiquidityAccounts();
       final savings = await _patrimoineService.hasSavingsAccounts();
       final investments = await _patrimoineService.hasInvestmentAccounts();
-      final realEstate = await _patrimoineService
-          .hasRealEstateAssets(); // 👈 Ajouté
-      final investedCapitalAmount = await _patrimoineService
-          .getTotalInvestedCapital();
+      final realEstate =
+          await _patrimoineService.hasRealEstateAssets(); // 👈 Ajouté
+      final investedCapitalAmount =
+          await _patrimoineService.getTotalInvestedCapital();
       final portfolioValueAmount = await _patrimoineService
           .getInvestmentsValue(); // 👈 Utilise la valeur brute des investissements
       final netPatrimoineAmount = await _patrimoineService.getNetPatrimoine();
-      final historicalData = await _patrimoineService
-          .getLatestHistoricalInvestment();
+      final historicalData =
+          await _patrimoineService.getLatestHistoricalInvestment();
 
       if (mounted) {
         setState(() {
@@ -138,16 +138,14 @@ class HomePageState extends State<HomePage> {
       );
     }
 
-    final hasAnyAccount =
-        hasLiquidityAccounts ||
+    final hasAnyAccount = hasLiquidityAccounts ||
         hasSavingsAccounts ||
         hasInvestmentAccounts ||
         hasRealEstateAssets;
 
     return Scaffold(
-      backgroundColor: isDark
-          ? theme.scaffoldBackgroundColor
-          : const Color(0xFFF8FAFC),
+      backgroundColor:
+          isDark ? theme.scaffoldBackgroundColor : const Color(0xFFF8FAFC),
       body: Stack(
         children: [
           // --- EFFET DE FOND (Halos) ---

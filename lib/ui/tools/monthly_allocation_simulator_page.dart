@@ -18,7 +18,7 @@ class AllocationTarget {
   final String accountType; // 'ccp', 'savings', 'investment'
   final int accountId;
   final bool
-  isSystem; // true pour les CCP (non supprimable, montant fixe obligatoire en €)
+      isSystem; // true pour les CCP (non supprimable, montant fixe obligatoire en €)
   final dynamic rawAccount;
 
   AllocationTarget({
@@ -79,19 +79,17 @@ class _MonthlyAllocationSimulatorPageState
 
       _liquidityAccounts = await liquidityService.getUserLiquidityAccounts();
       _savingsAccounts = await savingsService.getUserSavingsAccounts();
-      _investmentAccounts = await investmentService
-          .getInvestmentAccountsForUserWithPrices();
+      _investmentAccounts =
+          await investmentService.getInvestmentAccountsForUserWithPrices();
 
       double totalCcp = await liquidityService.getTotalLiquidityValue();
       double fixedExpenses = await budgetService.getTotalOutgoings();
 
       // Si le profil a défini un montant d'investissement ou des charges, on peut s'en inspirer si besoin
-      _totalLiquidityController.text = totalCcp
-          .toStringAsFixed(2)
-          .replaceAll('.', ',');
-      _fixedExpensesController.text = fixedExpenses
-          .toStringAsFixed(2)
-          .replaceAll('.', ',');
+      _totalLiquidityController.text =
+          totalCcp.toStringAsFixed(2).replaceAll('.', ',');
+      _fixedExpensesController.text =
+          fixedExpenses.toStringAsFixed(2).replaceAll('.', ',');
 
       _targets.clear();
       _overrideControllers.clear();
@@ -206,9 +204,8 @@ class _MonthlyAllocationSimulatorPageState
     }
 
     // 2. Ensuite répartir le reste selon les pourcentages
-    final percentageTargets = _targets
-        .where((t) => t.type == AllocationType.percentage)
-        .toList();
+    final percentageTargets =
+        _targets.where((t) => t.type == AllocationType.percentage).toList();
     final totalPercentage = percentageTargets.fold<double>(
       0.0,
       (sum, t) => sum + t.value,
@@ -505,9 +502,8 @@ class _MonthlyAllocationSimulatorPageState
     final calculated = _calculatedAllocations;
 
     return Scaffold(
-      backgroundColor: isDark
-          ? const Color(0xFF060B26)
-          : const Color(0xFFF8FAFC),
+      backgroundColor:
+          isDark ? const Color(0xFF060B26) : const Color(0xFFF8FAFC),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -550,9 +546,7 @@ class _MonthlyAllocationSimulatorPageState
                       ],
                     ),
                   ),
-
                   const SizedBox(height: 24),
-
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: _glassDecoration(context),
@@ -597,48 +591,42 @@ class _MonthlyAllocationSimulatorPageState
                                 Expanded(
                                   flex: 2,
                                   child: TextField(
-                                    controller:
-                                        TextEditingController(
-                                            text: target.value
-                                                .toStringAsFixed(
-                                                  target.type ==
-                                                          AllocationType
-                                                              .fixedAmount
-                                                      ? 2
-                                                      : 0,
-                                                )
-                                                .replaceAll('.', ','),
+                                    controller: TextEditingController(
+                                      text: target.value
+                                          .toStringAsFixed(
+                                            target.type ==
+                                                    AllocationType.fixedAmount
+                                                ? 2
+                                                : 0,
                                           )
-                                          ..selection =
-                                              TextSelection.fromPosition(
-                                                TextPosition(
-                                                  offset: target.value
-                                                      .toStringAsFixed(
-                                                        target.type ==
-                                                                AllocationType
-                                                                    .fixedAmount
-                                                            ? 2
-                                                            : 0,
-                                                      )
-                                                      .length,
-                                                ),
-                                              ),
+                                          .replaceAll('.', ','),
+                                    )..selection = TextSelection.fromPosition(
+                                        TextPosition(
+                                          offset: target.value
+                                              .toStringAsFixed(
+                                                target.type ==
+                                                        AllocationType
+                                                            .fixedAmount
+                                                    ? 2
+                                                    : 0,
+                                              )
+                                              .length,
+                                        ),
+                                      ),
                                     keyboardType:
                                         const TextInputType.numberWithOptions(
-                                          decimal: true,
-                                        ),
+                                      decimal: true,
+                                    ),
                                     onChanged: (val) {
                                       setState(() {
-                                        target.value =
-                                            double.tryParse(
+                                        target.value = double.tryParse(
                                               val.replaceAll(',', '.'),
                                             ) ??
                                             0.0;
                                       });
                                     },
                                     decoration: InputDecoration(
-                                      suffixText:
-                                          target.type ==
+                                      suffixText: target.type ==
                                               AllocationType.fixedAmount
                                           ? "€"
                                           : "%",
@@ -655,9 +643,9 @@ class _MonthlyAllocationSimulatorPageState
                                       ),
                                       contentPadding:
                                           const EdgeInsets.symmetric(
-                                            horizontal: 12,
-                                            vertical: 8,
-                                          ),
+                                        horizontal: 12,
+                                        vertical: 8,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -684,9 +672,7 @@ class _MonthlyAllocationSimulatorPageState
                       ],
                     ),
                   ),
-
                   const SizedBox(height: 24),
-
                   Container(
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
@@ -745,9 +731,8 @@ class _MonthlyAllocationSimulatorPageState
                           if (ctrl.text.isEmpty ||
                               double.tryParse(ctrl.text.replaceAll(',', '.')) ==
                                   null) {
-                            ctrl.text = calcVal
-                                .toStringAsFixed(2)
-                                .replaceAll('.', ',');
+                            ctrl.text =
+                                calcVal.toStringAsFixed(2).replaceAll('.', ',');
                           }
 
                           return Padding(
@@ -774,8 +759,8 @@ class _MonthlyAllocationSimulatorPageState
                                     controller: ctrl,
                                     keyboardType:
                                         const TextInputType.numberWithOptions(
-                                          decimal: true,
-                                        ),
+                                      decimal: true,
+                                    ),
                                     onChanged: (_) => setState(() {}),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w900,
@@ -796,9 +781,9 @@ class _MonthlyAllocationSimulatorPageState
                                       ),
                                       contentPadding:
                                           const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 8,
-                                          ),
+                                        horizontal: 10,
+                                        vertical: 8,
+                                      ),
                                     ),
                                   ),
                                 ),

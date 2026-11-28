@@ -11,8 +11,7 @@ class InvestmentSummaryHeader extends StatefulWidget {
     double newCashBalance,
     double newCumulativeDeposits,
     DateTime? newOpenedAt,
-  )?
-  onValueUpdated;
+  )? onValueUpdated;
 
   const InvestmentSummaryHeader({
     super.key,
@@ -257,9 +256,8 @@ class _InvestmentSummaryHeaderState extends State<InvestmentSummaryHeader> {
           Text(
             "VALEUR TOTALE ESTIMÉE",
             style: TextStyle(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.4)
-                  : Colors.black45,
+              color:
+                  isDark ? Colors.white.withValues(alpha: 0.4) : Colors.black45,
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.5,
@@ -449,9 +447,8 @@ class _InvestmentSummaryHeaderState extends State<InvestmentSummaryHeader> {
         Text(
           label,
           style: TextStyle(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.3)
-                : Colors.black38,
+            color:
+                isDark ? Colors.white.withValues(alpha: 0.3) : Colors.black38,
             fontSize: 10,
             fontWeight: FontWeight.w600,
             letterSpacing: 1.0,
@@ -472,8 +469,7 @@ class _InvestmentSummaryHeaderState extends State<InvestmentSummaryHeader> {
             child: Text(
               subtitle,
               style: TextStyle(
-                color:
-                    statusColor ??
+                color: statusColor ??
                     (isDark
                         ? Colors.white.withValues(alpha: 0.2)
                         : Colors.black26),
@@ -610,9 +606,8 @@ class _InvestmentSummaryHeaderState extends State<InvestmentSummaryHeader> {
                               Text(
                                 "Date d'ouverture",
                                 style: TextStyle(
-                                  color: isDark
-                                      ? Colors.white38
-                                      : Colors.black45,
+                                  color:
+                                      isDark ? Colors.white38 : Colors.black45,
                                   fontSize: 12,
                                 ),
                               ),

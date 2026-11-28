@@ -69,9 +69,8 @@ class _BudgetPageState extends State<BudgetPage> {
     const colorBlue = Color(0xFF0D71EE);
 
     return Scaffold(
-      backgroundColor: isDark
-          ? const Color(0xFF060B26)
-          : const Color(0xFFF8FAFC),
+      backgroundColor:
+          isDark ? const Color(0xFF060B26) : const Color(0xFFF8FAFC),
       body: Stack(
         children: [
           // --- BACKGROUND HALOS ---
@@ -155,9 +154,8 @@ class _BudgetPageState extends State<BudgetPage> {
           Text(
             l10n.monthlyBudget,
             style: TextStyle(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.4)
-                  : Colors.black38,
+              color:
+                  isDark ? Colors.white.withValues(alpha: 0.4) : Colors.black38,
               fontSize: 10,
               fontWeight: FontWeight.w900,
               letterSpacing: 1.5,
@@ -529,17 +527,15 @@ class _BudgetPageState extends State<BudgetPage> {
       backgroundColor: Colors.transparent,
       builder: (context) => StatefulBuilder(
         builder: (context, setModalState) {
-          final filteredCategories = _categories
-              .where((c) => c.type == selectedType)
-              .toList();
+          final filteredCategories =
+              _categories.where((c) => c.type == selectedType).toList();
 
           if (selectedCategory == null && filteredCategories.isNotEmpty) {
             selectedCategory = filteredCategories.first;
           } else if (selectedCategory != null &&
               selectedCategory!.type != selectedType) {
-            selectedCategory = filteredCategories.isNotEmpty
-                ? filteredCategories.first
-                : null;
+            selectedCategory =
+                filteredCategories.isNotEmpty ? filteredCategories.first : null;
           }
 
           return Container(
@@ -645,8 +641,7 @@ class _BudgetPageState extends State<BudgetPage> {
                 const SizedBox(height: 16),
 
                 DropdownButtonFormField<BudgetCategory>(
-                  initialValue:
-                      selectedCategory != null &&
+                  initialValue: selectedCategory != null &&
                           filteredCategories.any(
                             (c) => c.id == selectedCategory!.id,
                           )
@@ -654,8 +649,8 @@ class _BudgetPageState extends State<BudgetPage> {
                           (c) => c.id == selectedCategory!.id,
                         )
                       : (filteredCategories.isNotEmpty
-                            ? filteredCategories.first
-                            : null),
+                          ? filteredCategories.first
+                          : null),
                   decoration: InputDecoration(
                     labelText: l10n.category,
                     filled: true,

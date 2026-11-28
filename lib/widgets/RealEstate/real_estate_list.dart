@@ -68,9 +68,8 @@ class _RealEstateListState extends State<RealEstateList> {
                 ),
                 child: Icon(
                   Icons.home_work_rounded,
-                  color: isDark
-                      ? Colors.orange.shade300
-                      : Colors.orange.shade700,
+                  color:
+                      isDark ? Colors.orange.shade300 : Colors.orange.shade700,
                   size: 20,
                 ),
               ),

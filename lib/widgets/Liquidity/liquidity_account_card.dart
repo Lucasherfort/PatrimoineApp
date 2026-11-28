@@ -27,13 +27,16 @@ class LiquidityAccountCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
         onTap: () async {
-          final updatedAccount = await Navigator.of(context).push<UserLiquidityAccountView?>(
+          final updatedAccount =
+              await Navigator.of(context).push<UserLiquidityAccountView?>(
             PageRouteBuilder(
               opaque: true,
               barrierColor: Theme.of(context).scaffoldBackgroundColor,
               transitionDuration: const Duration(milliseconds: 280),
-              pageBuilder: (context, a, b) => LiquidityDetailPage(account: account),
-              transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              pageBuilder: (context, a, b) =>
+                  LiquidityDetailPage(account: account),
+              transitionsBuilder:
+                  (context, animation, secondaryAnimation, child) {
                 final tween = Tween<Offset>(
                   begin: const Offset(1, 0),
                   end: Offset.zero,
@@ -58,7 +61,9 @@ class LiquidityAccountCard extends StatelessWidget {
             color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.04),
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : Colors.black.withValues(alpha: 0.04),
             ),
             boxShadow: [
               BoxShadow(

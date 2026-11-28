@@ -60,8 +60,8 @@ class _InvestmentDetailPageState extends State<InvestmentDetailPage> {
       final fetchedPositions = await _investmentService.getInvestmentPositions(
         widget.userInvestmentAccountId,
       );
-      final accounts = await _investmentService
-          .getInvestmentAccountsForUserWithPrices();
+      final accounts =
+          await _investmentService.getInvestmentAccountsForUserWithPrices();
 
       final account = accounts.firstWhere(
         (acc) => acc.id == widget.userInvestmentAccountId,
@@ -248,9 +248,8 @@ class _InvestmentDetailPageState extends State<InvestmentDetailPage> {
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(
-            color: isDark
-                ? Colors.white10
-                : Colors.black.withValues(alpha: 0.05),
+            color:
+                isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
           ),
         ),
       ),

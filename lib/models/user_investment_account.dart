@@ -34,12 +34,12 @@ class UserInvestmentAccount {
   }
 
   Map<String, dynamic> toMap() => {
-    'id': id,
-    'user_id': userId,
-    'total_contribution': cumulativeDeposits,
-    'cash_balance': cashBalance,
-    'amount': amount,
-    'investment_source_id': investmentSourceId,
-    'opened_at': openedAt?.toIso8601String(),
-  };
+        'id': id,
+        'user_id': userId,
+        'total_contribution': cumulativeDeposits,
+        'cash_balance': cashBalance,
+        'amount': amount,
+        'investment_source_id': investmentSourceId,
+        'opened_at': openedAt?.toIso8601String(),
+      };
 }

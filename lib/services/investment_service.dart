@@ -26,8 +26,7 @@ class InvestmentService {
 
   // ─── Requêtes SELECT ────────────────────────────────────────────────────────
 
-  static const _selectAccountsWithPrices =
-      '''
+  static const _selectAccountsWithPrices = '''
     ${UserInvestmentAccountTable.id},
     ${UserInvestmentAccountTable.totalContribution},
     ${UserInvestmentAccountTable.cashBalance},
@@ -48,8 +47,7 @@ class InvestmentService {
     )
   ''';
 
-  static const _selectSourceWithBank =
-      '''
+  static const _selectSourceWithBank = '''
     *,
     ${BanksTable.tableName} (
       ${BanksTable.name},
@@ -57,8 +55,7 @@ class InvestmentService {
     )
   ''';
 
-  static const _selectPositions =
-      '''
+  static const _selectPositions = '''
     ${UserInvestmentPositionTable.id},
     ${UserInvestmentPositionTable.userInvestmentAccountId},
     ${UserInvestmentPositionTable.quantity},
@@ -80,9 +77,8 @@ class InvestmentService {
   Future<void> _loadFiscalRules() async {
     if (_fiscalRules.isNotEmpty) return;
     try {
-      final response = await _supabase
-          .from(ApplicationFiscalityTable.tableName)
-          .select();
+      final response =
+          await _supabase.from(ApplicationFiscalityTable.tableName).select();
       _fiscalRules = response
           .map<ApplicationFiscality>((e) => ApplicationFiscality.fromMap(e))
           .toList();
@@ -142,7 +138,7 @@ class InvestmentService {
   // ─── Lecture ────────────────────────────────────────────────────────────────
 
   Future<List<UserInvestmentAccountView>>
-  getInvestmentAccountsForUserWithPrices() async {
+      getInvestmentAccountsForUserWithPrices() async {
     try {
       await _loadFiscalRules();
       final user = _supabase.auth.currentUser;
@@ -188,7 +184,7 @@ class InvestmentService {
   }
 
   Future<List<UserInvestmentAccountView>>
-  getUserInvestmentAccountsView() async {
+      getUserInvestmentAccountsView() async {
     await _loadFiscalRules();
     final uiaList = await getUserInvestmentAccounts();
     final List<UserInvestmentAccountView> views = [];
@@ -413,11 +409,11 @@ class InvestmentService {
 
     final currentCash =
         (current[UserInvestmentAccountTable.cashBalance] as num?)?.toDouble() ??
-        0.0;
+            0.0;
     final currentDeposits =
         (current[UserInvestmentAccountTable.totalContribution] as num?)
-            ?.toDouble() ??
-        0.0;
+                ?.toDouble() ??
+            0.0;
     final currentOpenedAtStr =
         current[UserInvestmentAccountTable.openedAt] as String?;
     final currentOpenedAt = currentOpenedAtStr != null
@@ -430,16 +426,12 @@ class InvestmentService {
       return false;
     }
 
-    await _supabase
-        .from(UserInvestmentAccountTable.tableName)
-        .update({
-          UserInvestmentAccountTable.cashBalance: cashBalance,
-          UserInvestmentAccountTable.totalContribution: cumulativeDeposits,
-          UserInvestmentAccountTable.openedAt: openedAt?.toIso8601String(),
-          UserInvestmentAccountTable.updatedAt: DateTime.now()
-              .toIso8601String(),
-        })
-        .eq(UserInvestmentAccountTable.id, userInvestmentAccountId);
+    await _supabase.from(UserInvestmentAccountTable.tableName).update({
+      UserInvestmentAccountTable.cashBalance: cashBalance,
+      UserInvestmentAccountTable.totalContribution: cumulativeDeposits,
+      UserInvestmentAccountTable.openedAt: openedAt?.toIso8601String(),
+      UserInvestmentAccountTable.updatedAt: DateTime.now().toIso8601String(),
+    }).eq(UserInvestmentAccountTable.id, userInvestmentAccountId);
 
     return true;
   }
@@ -467,25 +459,25 @@ class InvestmentService {
     final bank = source[BanksTable.tableName] as Map<String, dynamic>? ?? {};
     final category =
         source[InvestmentCategoryTable.tableName] as Map<String, dynamic>? ??
-        {};
+            {};
 
     return UserInvestmentAccountView(
       id: item[UserInvestmentAccountTable.id] as int,
       investmentCategoryId:
           (source[InvestmentSourceTable.investmentCategoryId] as num?)
-              ?.toInt() ??
-          0,
+                  ?.toInt() ??
+              0,
       sourceName:
           (category[InvestmentCategoryTable.name] as String?) ?? 'Compte',
       bankName: (bank[BanksTable.name] as String?) ?? 'Banque',
       logoUrl: _resolveLogoUrl(bank[BanksTable.icon] as String?),
       totalContribution:
           (item[UserInvestmentAccountTable.totalContribution] as num?)
-              ?.toDouble() ??
-          0.0,
+                  ?.toDouble() ??
+              0.0,
       cashBalance:
           (item[UserInvestmentAccountTable.cashBalance] as num?)?.toDouble() ??
-          0.0,
+              0.0,
       amount:
           (item[UserInvestmentAccountTable.amount] as num?)?.toDouble() ?? 0.0,
       openedAt: item[UserInvestmentAccountTable.openedAt] != null

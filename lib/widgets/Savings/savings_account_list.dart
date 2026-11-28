@@ -97,9 +97,8 @@ class _SavingsAccountListState extends State<SavingsAccountList> {
                     ),
                     child: Icon(
                       Icons.savings_rounded,
-                      color: isDark
-                          ? Colors.blue.shade300
-                          : Colors.blue.shade700,
+                      color:
+                          isDark ? Colors.blue.shade300 : Colors.blue.shade700,
                       size: 20,
                     ),
                   ),

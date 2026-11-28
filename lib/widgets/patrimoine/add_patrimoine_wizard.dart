@@ -60,8 +60,8 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
       filteredBanks = banks
           .where(
             (bank) => bank.name.toLowerCase().contains(
-              _searchController.text.toLowerCase(),
-            ),
+                  _searchController.text.toLowerCase(),
+                ),
           )
           .toList();
     });
@@ -174,7 +174,8 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
       if (sourceNameLower.contains('livret a')) {
         final existingLivretA = await Supabase.instance.client
             .from(UserSavingsAccountTable.tableName)
-            .select('id, savings_source:savings_source_id(savings_category:savings_category_id(name))')
+            .select(
+                'id, savings_source:savings_source_id(savings_category:savings_category_id(name))')
             .eq('user_id', user.id);
 
         bool hasLivretA = false;
@@ -189,7 +190,8 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
         }
         if (hasLivretA) {
           setState(() => isSaving = false);
-          _showError("Vous possédez déjà un Livret A. La loi n'en autorise qu'un seul par personne, toutes banques confondues.");
+          _showError(
+              "Vous possédez déjà un Livret A. La loi n'en autorise qu'un seul par personne, toutes banques confondues.");
           return;
         }
       }
@@ -198,7 +200,8 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
       if (sourceNameLower.contains('ldds') || sourceNameLower.contains('ldd')) {
         final existingLdds = await Supabase.instance.client
             .from(UserSavingsAccountTable.tableName)
-            .select('id, savings_source:savings_source_id(savings_category:savings_category_id(name))')
+            .select(
+                'id, savings_source:savings_source_id(savings_category:savings_category_id(name))')
             .eq('user_id', user.id);
 
         bool hasLdds = false;
@@ -213,7 +216,8 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
         }
         if (hasLdds) {
           setState(() => isSaving = false);
-          _showError("Vous possédez déjà un LDDS. La loi n'en autorise qu'un seul par personne, toutes banques confondues.");
+          _showError(
+              "Vous possédez déjà un LDDS. La loi n'en autorise qu'un seul par personne, toutes banques confondues.");
           return;
         }
       }
@@ -222,7 +226,8 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
       if (sourceNameLower.contains('pea')) {
         final existingPea = await Supabase.instance.client
             .from(UserInvestmentAccountTable.tableName)
-            .select('id, investment_source:investment_source_id(investment_category:investment_category_id(name))')
+            .select(
+                'id, investment_source:investment_source_id(investment_category:investment_category_id(name))')
             .eq('user_id', user.id);
 
         bool hasPea = false;
@@ -237,7 +242,8 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
         }
         if (hasPea) {
           setState(() => isSaving = false);
-          _showError("Vous possédez déjà un PEA. La loi n'en autorise qu'un seul par personne, toutes banques confondues.");
+          _showError(
+              "Vous possédez déjà un PEA. La loi n'en autorise qu'un seul par personne, toutes banques confondues.");
           return;
         }
       }
@@ -255,10 +261,10 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
           await Supabase.instance.client
               .from(UserLiquidityAccountTable.tableName)
               .insert({
-                'user_id': user.id,
-                'liquidity_source_id': existing['id'],
-                'amount': 0,
-              });
+            'user_id': user.id,
+            'liquidity_source_id': existing['id'],
+            'amount': 0,
+          });
         }
       } else if (selectedSource!.type == 'savings') {
         final existing = await Supabase.instance.client
@@ -273,11 +279,11 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
           await Supabase.instance.client
               .from(UserSavingsAccountTable.tableName)
               .insert({
-                'user_id': user.id,
-                'savings_source_id': existing['id'],
-                'principal': 0,
-                'interest': 0,
-              });
+            'user_id': user.id,
+            'savings_source_id': existing['id'],
+            'principal': 0,
+            'interest': 0,
+          });
         }
       } else if (selectedSource!.type == 'investment') {
         final existing = await Supabase.instance.client
@@ -292,12 +298,12 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
           await Supabase.instance.client
               .from(UserInvestmentAccountTable.tableName)
               .insert({
-                'user_id': user.id,
-                'investment_source_id': existing['id'],
-                'total_contribution': 0,
-                'cash_balance': 0,
-                'amount': 0,
-              });
+            'user_id': user.id,
+            'investment_source_id': existing['id'],
+            'total_contribution': 0,
+            'cash_balance': 0,
+            'amount': 0,
+          });
         }
       } else if (selectedSource!.type == 'real_estate') {
         debugPrint(
@@ -447,8 +453,8 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
               color: isActive
                   ? const Color(0xFF0D71EE)
                   : (Theme.of(context).brightness == Brightness.dark
-                        ? Colors.white12
-                        : Colors.black.withValues(alpha: 0.05)),
+                      ? Colors.white12
+                      : Colors.black.withValues(alpha: 0.05)),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -611,7 +617,8 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
                 )
               : ListView.separated(
                   itemCount: filteredBanks.length,
-                  separatorBuilder: (context, index) => const SizedBox(height: 8),
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 8),
                   itemBuilder: (context, index) {
                     final bank = filteredBanks[index];
                     final bool isSelected = selectedBank?.id == bank.id;
@@ -647,15 +654,15 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
           color: isSelected
               ? colorBlue.withValues(alpha: 0.1)
               : (isDark
-                    ? Colors.white.withValues(alpha: 0.05)
-                    : Colors.black.withValues(alpha: 0.02)),
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.black.withValues(alpha: 0.02)),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected
                 ? colorBlue
                 : (isDark
-                      ? Colors.white12
-                      : Colors.black.withValues(alpha: 0.05)),
+                    ? Colors.white12
+                    : Colors.black.withValues(alpha: 0.05)),
             width: 2,
           ),
         ),
@@ -709,15 +716,15 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
           color: isSelected
               ? colorBlue.withValues(alpha: 0.1)
               : (isDark
-                    ? Colors.white.withValues(alpha: 0.05)
-                    : Colors.black.withValues(alpha: 0.02)),
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.black.withValues(alpha: 0.02)),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected
                 ? colorBlue
                 : (isDark
-                      ? Colors.white12
-                      : Colors.black.withValues(alpha: 0.05)),
+                    ? Colors.white12
+                    : Colors.black.withValues(alpha: 0.05)),
             width: 1.5,
           ),
         ),
@@ -762,9 +769,8 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
                     title,
                     style: TextStyle(
                       color: isDark ? Colors.white : Colors.black,
-                      fontWeight: isSelected
-                          ? FontWeight.bold
-                          : FontWeight.normal,
+                      fontWeight:
+                          isSelected ? FontWeight.bold : FontWeight.normal,
                       fontSize: compact ? 14 : 16,
                     ),
                   ),
@@ -807,8 +813,7 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
         if (currentStep == 2)
           Expanded(
             child: ElevatedButton(
-              onPressed:
-                  (selectedBank != null ||
+              onPressed: (selectedBank != null ||
                           selectedSource?.type == 'real_estate') &&
                       !isSaving
                   ? _savePatrimoine

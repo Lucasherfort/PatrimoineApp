@@ -38,9 +38,8 @@ class SourceItem {
       interestRate: row['interest_rate'] != null
           ? (row['interest_rate'] as num).toDouble()
           : null,
-      ceiling: row['ceiling'] != null
-          ? (row['ceiling'] as num).toDouble()
-          : null,
+      ceiling:
+          row['ceiling'] != null ? (row['ceiling'] as num).toDouble() : null,
     );
   }
 

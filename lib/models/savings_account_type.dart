@@ -23,9 +23,9 @@ class SavingsAccountType {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'interestRate': interestRate,
-    'cap': cap,
-  };
+        'id': id,
+        'name': name,
+        'interestRate': interestRate,
+        'cap': cap,
+      };
 }

@@ -106,8 +106,7 @@ class _SavingsDetailPageState extends State<SavingsDetailPage> {
     setState(() {
       _currentPrincipal = p;
       _currentInterest = i;
-      _hasChanges =
-          p != _lastSavedPrincipal ||
+      _hasChanges = p != _lastSavedPrincipal ||
           i != _lastSavedInterest ||
           _automaticInterestCalculation !=
               widget.account.automaticInterestCalculation;
@@ -116,8 +115,8 @@ class _SavingsDetailPageState extends State<SavingsDetailPage> {
 
   double get _fillPercentage =>
       (widget.account.ceiling != null && widget.account.ceiling! > 0)
-      ? (_currentPrincipal / widget.account.ceiling!)
-      : 0.0;
+          ? (_currentPrincipal / widget.account.ceiling!)
+          : 0.0;
 
   Future<bool> _saveChangesInline() async {
     if (widget.account.ceiling != null &&
@@ -403,12 +402,11 @@ class _SavingsDetailPageState extends State<SavingsDetailPage> {
                             borderRadius: BorderRadius.circular(16),
                           ),
                         ),
-                        onPressed:
-                            isTransferringModalLoading(isTransferringModal)
+                        onPressed: isTransferringModalLoading(
+                                isTransferringModal)
                             ? null
                             : () async {
-                                final amount =
-                                    double.tryParse(
+                                final amount = double.tryParse(
                                       transferController.text.replaceAll(
                                         ',',
                                         '.',
@@ -482,9 +480,8 @@ class _SavingsDetailPageState extends State<SavingsDetailPage> {
       widget.account.principal = newPrincipal;
       _currentPrincipal = newPrincipal;
       _lastSavedPrincipal = newPrincipal;
-      _principalController.text = newPrincipal
-          .toStringAsFixed(2)
-          .replaceAll('.', ',');
+      _principalController.text =
+          newPrincipal.toStringAsFixed(2).replaceAll('.', ',');
 
       _hasSavedAtLeastOnce = true;
       setState(() {
@@ -581,9 +578,8 @@ class _SavingsDetailPageState extends State<SavingsDetailPage> {
         Text(
           "ÉPARGNE TOTALE",
           style: TextStyle(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.5)
-                : Colors.black54,
+            color:
+                isDark ? Colors.white.withValues(alpha: 0.5) : Colors.black54,
             fontSize: 13,
             fontWeight: FontWeight.w600,
             letterSpacing: 1.5,
@@ -708,9 +704,8 @@ class _SavingsDetailPageState extends State<SavingsDetailPage> {
             Icons.account_balance_wallet_outlined,
           ),
           Divider(
-            color: isDark
-                ? Colors.white10
-                : Colors.black.withValues(alpha: 0.05),
+            color:
+                isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
             height: 1,
             indent: 20,
             endIndent: 20,
@@ -722,9 +717,8 @@ class _SavingsDetailPageState extends State<SavingsDetailPage> {
             Icons.add_chart_rounded,
           ),
           Divider(
-            color: isDark
-                ? Colors.white10
-                : Colors.black.withValues(alpha: 0.05),
+            color:
+                isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
             height: 1,
             indent: 20,
             endIndent: 20,
@@ -781,9 +775,8 @@ class _SavingsDetailPageState extends State<SavingsDetailPage> {
           ),
           labelText: label,
           labelStyle: TextStyle(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.3)
-                : Colors.black45,
+            color:
+                isDark ? Colors.white.withValues(alpha: 0.3) : Colors.black45,
             fontSize: 14,
           ),
           suffixText: suffix,
@@ -867,9 +860,8 @@ class _SavingsDetailPageState extends State<SavingsDetailPage> {
       decoration: BoxDecoration(
         color: color.withValues(alpha: opacity),
         borderRadius: BorderRadius.circular(14),
-        border: hasBorder
-            ? Border.all(color: color.withValues(alpha: 0.3))
-            : null,
+        border:
+            hasBorder ? Border.all(color: color.withValues(alpha: 0.3)) : null,
       ),
       child: Row(
         children: [

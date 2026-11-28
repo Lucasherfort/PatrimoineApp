@@ -15,9 +15,8 @@ class SimulatorsPage extends StatelessWidget {
     const colorBlue = Color(0xFF0D71EE);
 
     return Scaffold(
-      backgroundColor: isDark
-          ? const Color(0xFF060B26)
-          : const Color(0xFFF8FAFC),
+      backgroundColor:
+          isDark ? const Color(0xFF060B26) : const Color(0xFFF8FAFC),
       body: Stack(
         children: [
           // --- BACKGROUND HALOS ---
@@ -42,14 +41,14 @@ class SimulatorsPage extends StatelessWidget {
                 children: [
                   _buildHeader(isDark, context),
                   const SizedBox(height: 32),
-
                   _buildToolCard(
                     context,
                     icon: Icons.home_work_rounded,
                     title: AppLocalizations.of(context)!.realEstateSimulator,
                     subtitle: AppLocalizations.of(
                       context,
-                    )!.calculatePurchaseCapacity,
+                    )!
+                        .calculatePurchaseCapacity,
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -113,9 +112,8 @@ class SimulatorsPage extends StatelessWidget {
         Text(
           l10n.projectionTools,
           style: TextStyle(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.4)
-                : Colors.black38,
+            color:
+                isDark ? Colors.white.withValues(alpha: 0.4) : Colors.black38,
             fontSize: 10,
             fontWeight: FontWeight.w900,
             letterSpacing: 1.5,

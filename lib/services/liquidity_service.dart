@@ -10,8 +10,7 @@ import 'auth_service.dart';
 class LiquidityService {
   final SupabaseClient _supabase = Supabase.instance.client;
 
-  static const _selectAccounts =
-      '''
+  static const _selectAccounts = '''
     ${UserLiquidityAccountTable.id},
     ${UserLiquidityAccountTable.amount},
     ${LiquiditySourceTable.tableName} (
@@ -65,13 +64,10 @@ class LiquidityService {
     required int accountId,
     required double amount,
   }) async {
-    await _supabase
-        .from(UserLiquidityAccountTable.tableName)
-        .update({
-          UserLiquidityAccountTable.amount: amount,
-          UserLiquidityAccountTable.updatedAt: DateTime.now().toIso8601String(),
-        })
-        .eq(UserLiquidityAccountTable.id, accountId);
+    await _supabase.from(UserLiquidityAccountTable.tableName).update({
+      UserLiquidityAccountTable.amount: amount,
+      UserLiquidityAccountTable.updatedAt: DateTime.now().toIso8601String(),
+    }).eq(UserLiquidityAccountTable.id, accountId);
   }
 
   Future<void> deleteAccount(int accountId) async {

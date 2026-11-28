@@ -25,15 +25,13 @@ class PatrimoineWizardService {
 
   // ─── Sélects ──────────────────────────────────────────────────────────────
 
-  static const _selectBankWithId =
-      '''
+  static const _selectBankWithId = '''
     ${BanksTable.id},
     ${BanksTable.name},
     ${BanksTable.icon}
   ''';
 
-  static const _selectBankNested =
-      '''
+  static const _selectBankNested = '''
     ${BanksTable.tableName} (
       ${BanksTable.id},
       ${BanksTable.name},
@@ -92,33 +90,30 @@ class PatrimoineWizardService {
     final categoryName = category.name;
 
     if (categoryName == 'Cash') {
-      final response = await _supabase
-          .from(LiquidityCategoryTable.tableName)
-          .select(
-            '${LiquidityCategoryTable.id}, ${LiquidityCategoryTable.name}',
-          );
+      final response =
+          await _supabase.from(LiquidityCategoryTable.tableName).select(
+                '${LiquidityCategoryTable.id}, ${LiquidityCategoryTable.name}',
+              );
       return response
           .map((item) => SourceItem.fromLiquiditySource(item))
           .toList();
     }
 
     if (categoryName.contains('Saving')) {
-      final response = await _supabase
-          .from(SavingsCategoryTable.tableName)
-          .select(
-            '${SavingsCategoryTable.id}, ${SavingsCategoryTable.name}, ${SavingsCategoryTable.interestRate}, ${SavingsCategoryTable.ceiling}',
-          );
+      final response =
+          await _supabase.from(SavingsCategoryTable.tableName).select(
+                '${SavingsCategoryTable.id}, ${SavingsCategoryTable.name}, ${SavingsCategoryTable.interestRate}, ${SavingsCategoryTable.ceiling}',
+              );
       return response
           .map((item) => SourceItem.fromSavingsCategory(item))
           .toList();
     }
 
     if (categoryName.contains('Investments')) {
-      final response = await _supabase
-          .from(InvestmentCategoryTable.tableName)
-          .select(
-            '${InvestmentCategoryTable.id}, ${InvestmentCategoryTable.name}',
-          );
+      final response =
+          await _supabase.from(InvestmentCategoryTable.tableName).select(
+                '${InvestmentCategoryTable.id}, ${InvestmentCategoryTable.name}',
+              );
       return response
           .map((item) => SourceItem.fromInvestmentCategory(item))
           .toList();

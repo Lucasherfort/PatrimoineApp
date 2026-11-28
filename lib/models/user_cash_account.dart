@@ -21,9 +21,9 @@ class UserCashAccount {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'userId': userId,
-    'cashAccountId': cashAccountId,
-    'balance': balance,
-  };
+        'id': id,
+        'userId': userId,
+        'cashAccountId': cashAccountId,
+        'balance': balance,
+      };
 }

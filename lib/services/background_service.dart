@@ -41,9 +41,8 @@ void callbackDispatcher() {
 
         // On ne notifie que si variation significative (> 0.01€)
         if (diff.abs() > 0.01) {
-          final percentage = previousValue > 0
-              ? (diff / previousValue) * 100
-              : 0.0;
+          final percentage =
+              previousValue > 0 ? (diff / previousValue) * 100 : 0.0;
 
           final formatter = NumberFormat.currency(
             locale: 'fr_FR',

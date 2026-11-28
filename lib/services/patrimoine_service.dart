@@ -100,19 +100,19 @@ class PatrimoineService {
   // ─── Présence des comptes ─────────────────────────────────────────────────
 
   Future<bool> hasLiquidityAccounts() => _hasAccounts(
-    UserLiquidityAccountTable.tableName,
-    UserLiquidityAccountTable.id,
-  );
+        UserLiquidityAccountTable.tableName,
+        UserLiquidityAccountTable.id,
+      );
 
   Future<bool> hasSavingsAccounts() => _hasAccounts(
-    UserSavingsAccountTable.tableName,
-    UserSavingsAccountTable.id,
-  );
+        UserSavingsAccountTable.tableName,
+        UserSavingsAccountTable.id,
+      );
 
   Future<bool> hasInvestmentAccounts() => _hasAccounts(
-    UserInvestmentAccountTable.tableName,
-    UserInvestmentAccountTable.id,
-  );
+        UserInvestmentAccountTable.tableName,
+        UserInvestmentAccountTable.id,
+      );
 
   Future<bool> hasRealEstateAssets() =>
       _hasAccounts('user_real_estate_asset', 'id'); // 👈 Ajouté
@@ -162,8 +162,8 @@ class PatrimoineService {
     final liquidityAccounts = results[0] as List;
     final savingsAccounts = results[1] as List;
     final investmentAccounts = results[2] as List;
-    final realEstateAssets = await _realEstateService
-        .getUserRealEstateAssets(); // 👈 Ajouté
+    final realEstateAssets =
+        await _realEstateService.getUserRealEstateAssets(); // 👈 Ajouté
 
     return [
       liquidityAccounts.fold<double>(0.0, (sum, a) => sum + a.amount),
@@ -220,7 +220,7 @@ class PatrimoineService {
 
   /// Récupère tous les comptes d'investissement avec leurs prix
   Future<List<UserInvestmentAccountView>>
-  getInvestmentAccountsForUserWithPrices() {
+      getInvestmentAccountsForUserWithPrices() {
     return _investmentService.getInvestmentAccountsForUserWithPrices();
   }
 
@@ -237,14 +237,13 @@ class PatrimoineService {
   /// Gains annuels >= Investissement annuel
   Future<PatrimonialIndicator> getCrossingPointIndicator() async {
     final double gains = await getEstimatedAnnualInvestmentGains();
-    final double? monthlyInvestment = await _settingsService
-        .getMonthlyInvestment();
+    final double? monthlyInvestment =
+        await _settingsService.getMonthlyInvestment();
     final double annualInvestment = (monthlyInvestment ?? 0) * 12;
 
     final bool isCalculable = annualInvestment > 0;
-    final double progression = isCalculable
-        ? (gains / annualInvestment) * 100
-        : 0;
+    final double progression =
+        isCalculable ? (gains / annualInvestment) * 100 : 0;
 
     return PatrimonialIndicator(
       name: "Point de croisement",
@@ -272,9 +271,8 @@ class PatrimoineService {
       0.0,
       double.infinity,
     );
-    final double targetWealth = incomeToFinance > 0
-        ? incomeToFinance / (swr / 100)
-        : 0.0;
+    final double targetWealth =
+        incomeToFinance > 0 ? incomeToFinance / (swr / 100) : 0.0;
 
     final bool isCalculable = incomeDesired > 0;
 
@@ -355,8 +353,8 @@ class PatrimoineService {
       }
 
       // 2. Comptes Investissement (Dépôts cumulés / Ancienneté en mois)
-      final investmentAccounts = await _investmentService
-          .getUserInvestmentAccountsView();
+      final investmentAccounts =
+          await _investmentService.getUserInvestmentAccountsView();
       for (final account in investmentAccounts) {
         if (account.totalContribution <= 0) continue;
         double months = 1.0;

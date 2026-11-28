@@ -52,8 +52,8 @@ class _AnalysisPageState extends State<AnalysisPage> {
   Future<void> _loadAllData() async {
     setState(() => _isLoading = true);
     try {
-      final annualGains = await _patrimoineService
-          .getEstimatedAnnualInvestmentGains();
+      final annualGains =
+          await _patrimoineService.getEstimatedAnnualInvestmentGains();
 
       final manager = FinancialProfileManager();
       final monthlyInv = manager.monthlyInvestment;
@@ -85,9 +85,8 @@ class _AnalysisPageState extends State<AnalysisPage> {
 
     if (_isLoading) {
       return Scaffold(
-        backgroundColor: isDark
-            ? const Color(0xFF060B26)
-            : const Color(0xFFF8FAFC),
+        backgroundColor:
+            isDark ? const Color(0xFF060B26) : const Color(0xFFF8FAFC),
         body: const Center(
           child: CircularProgressIndicator(color: Color(0xFF0D71EE)),
         ),
@@ -95,9 +94,8 @@ class _AnalysisPageState extends State<AnalysisPage> {
     }
 
     return Scaffold(
-      backgroundColor: isDark
-          ? const Color(0xFF060B26)
-          : const Color(0xFFF8FAFC),
+      backgroundColor:
+          isDark ? const Color(0xFF060B26) : const Color(0xFFF8FAFC),
       body: Stack(
         children: [
           // --- BACKGROUND HALOS ---
@@ -299,8 +297,8 @@ class _AnalysisPageState extends State<AnalysisPage> {
             color: isAchieved
                 ? color.withValues(alpha: 0.15)
                 : (isDark
-                      ? Colors.white.withValues(alpha: 0.03)
-                      : Colors.black.withValues(alpha: 0.03)),
+                    ? Colors.white.withValues(alpha: 0.03)
+                    : Colors.black.withValues(alpha: 0.03)),
             shape: BoxShape.circle,
             border: Border.all(
               color: isAchieved ? color : Colors.transparent,
@@ -312,8 +310,8 @@ class _AnalysisPageState extends State<AnalysisPage> {
             color: isAchieved
                 ? color
                 : (isDark
-                      ? Colors.white10
-                      : Colors.black.withValues(alpha: 0.1)),
+                    ? Colors.white10
+                    : Colors.black.withValues(alpha: 0.1)),
             size: 20,
           ),
         ),
@@ -341,9 +339,8 @@ class _AnalysisPageState extends State<AnalysisPage> {
         Text(
           l10n.analysisTitle,
           style: TextStyle(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.4)
-                : Colors.black38,
+            color:
+                isDark ? Colors.white.withValues(alpha: 0.4) : Colors.black38,
             fontSize: 10,
             fontWeight: FontWeight.w900,
             letterSpacing: 1.5,

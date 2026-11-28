@@ -22,16 +22,16 @@ class NotificationService {
 
     const DarwinInitializationSettings initializationSettingsDarwin =
         DarwinInitializationSettings(
-          requestAlertPermission: true,
-          requestBadgePermission: true,
-          requestSoundPermission: true,
-        );
+      requestAlertPermission: true,
+      requestBadgePermission: true,
+      requestSoundPermission: true,
+    );
 
     const InitializationSettings initializationSettings =
         InitializationSettings(
-          android: initializationSettingsAndroid,
-          iOS: initializationSettingsDarwin,
-        );
+      android: initializationSettingsAndroid,
+      iOS: initializationSettingsDarwin,
+    );
 
     await flutterLocalNotificationsPlugin.initialize(initializationSettings);
   }
@@ -40,8 +40,7 @@ class NotificationService {
     if (!_isSupported) return false;
     final bool? result = await flutterLocalNotificationsPlugin
         .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
+            AndroidFlutterLocalNotificationsPlugin>()
         ?.requestNotificationsPermission();
     return result ?? false;
   }
@@ -54,14 +53,14 @@ class NotificationService {
     if (!_isSupported) return;
     const AndroidNotificationDetails androidNotificationDetails =
         AndroidNotificationDetails(
-          'daily_wealth_channel',
-          'Suivi du Patrimoine',
-          channelDescription:
-              'Notifications journalières de variation du patrimoine',
-          importance: Importance.max,
-          priority: Priority.high,
-          ticker: 'ticker',
-        );
+      'daily_wealth_channel',
+      'Suivi du Patrimoine',
+      channelDescription:
+          'Notifications journalières de variation du patrimoine',
+      importance: Importance.max,
+      priority: Priority.high,
+      ticker: 'ticker',
+    );
 
     const NotificationDetails notificationDetails = NotificationDetails(
       android: androidNotificationDetails,

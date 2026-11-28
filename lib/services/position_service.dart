@@ -63,9 +63,8 @@ class PositionService {
         .update({
           UserInvestmentPositionTable.quantity: quantity,
           UserInvestmentPositionTable.pru: pru,
-          UserInvestmentPositionTable.updatedAt: DateTime.now()
-              .toUtc()
-              .toIso8601String(),
+          UserInvestmentPositionTable.updatedAt:
+              DateTime.now().toUtc().toIso8601String(),
         })
         .eq(UserInvestmentPositionTable.id, positionId)
         .select();
