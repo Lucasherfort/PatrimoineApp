@@ -76,7 +76,7 @@ class InvestmentCard extends StatelessWidget {
 
   Widget _buildBankLogo(BuildContext context) {
     if (logoUrl.isEmpty) {
-      return Icon(Icons.trending_up, color: Colors.purple.shade300, size: 26);
+      return Icon(Icons.trending_up, color: Colors.purple.shade300, size: 22);
     }
 
     return CachedNetworkImage(
@@ -84,8 +84,8 @@ class InvestmentCard extends StatelessWidget {
       fit: BoxFit.contain,
       placeholder: (context, url) => Center(
         child: SizedBox(
-          width: 24,
-          height: 24,
+          width: 18,
+          height: 18,
           child: CircularProgressIndicator(
             strokeWidth: 2,
             valueColor: AlwaysStoppedAnimation<Color>(Colors.purple.shade300),
@@ -93,13 +93,12 @@ class InvestmentCard extends StatelessWidget {
         ),
       ),
       errorWidget: (context, url, error) =>
-          Icon(Icons.trending_up, color: Colors.purple.shade300, size: 26),
+          Icon(Icons.trending_up, color: Colors.purple.shade300, size: 22),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    // On recrée une vue temporaire pour le calcul du Net
     final tempView = UserInvestmentAccountView(
       id: userInvestmentAccountId,
       investmentCategoryId: investmentCategoryId,
@@ -113,11 +112,12 @@ class InvestmentCard extends StatelessWidget {
     );
 
     final displayValue = InvestmentService().calculateNetValue(tempView);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         onTap: () async {
           final shouldReload = await Navigator.of(context).push<bool>(
             PageRouteBuilder(
@@ -148,92 +148,86 @@ class InvestmentCard extends StatelessWidget {
         },
         onLongPress: () => _confirmDelete(context),
         child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: Theme.of(context).brightness == Brightness.dark
-                  ? Colors.white.withValues(alpha: 0.05)
-                  : Colors.black.withValues(alpha: 0.05),
-              width: 1,
+              color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.04),
             ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.02),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
           ),
-          child: IntrinsicHeight(
-            child: Row(
-              children: [
-                // Barre d'accentuation à gauche
-                Container(
-                  width: 4,
-                  margin: const EdgeInsets.symmetric(vertical: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.purple.shade400,
-                    borderRadius: const BorderRadius.horizontal(
-                      right: Radius.circular(4),
+          child: Row(
+            children: [
+              // Logo banque compact
+              Container(
+                width: 40,
+                height: 40,
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: Colors.purple.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: _buildBankLogo(context),
+                ),
+              ),
+              const SizedBox(width: 14),
+              // Nom + banque
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      type,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: Theme.of(context).textTheme.bodyLarge?.color,
+                      ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-
-                /// Logo banque
-                Container(
-                  width: 46,
-                  height: 46,
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).brightness == Brightness.dark
-                        ? Colors.white.withValues(alpha: 0.05)
-                        : Colors.black.withValues(alpha: 0.03),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: _buildBankLogo(context),
-                  ),
-                ),
-                const SizedBox(width: 14),
-
-                /// Infos à gauche
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          type,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            color: Theme.of(context).textTheme.bodyLarge?.color,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          bankName,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Theme.of(context).textTheme.bodySmall?.color,
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: 2),
+                    Text(
+                      bankName,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: isDark ? Colors.white38 : Colors.black45,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-
-                /// Valeur à droite
-                Padding(
-                  padding: const EdgeInsets.only(right: 16),
-                  child: Text(
+              ),
+              // Montant + Flèche
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
                     _formatAmount(displayValue),
                     style: TextStyle(
-                      fontSize: 17,
+                      fontSize: 15,
                       fontWeight: FontWeight.w900,
                       color: Theme.of(context).textTheme.bodyLarge?.color,
                     ),
                   ),
-                ),
-              ],
-            ),
+                  const SizedBox(height: 2),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 14,
+                    color: isDark ? Colors.white24 : Colors.black26,
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
