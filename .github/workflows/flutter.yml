@@ -2,9 +2,6 @@ name: Flutter CI/CD (Android, Windows, iOS)
 
 on:
   push:
-    branches: [dev]
-    tags: ['v*']
-  pull_request:
   workflow_dispatch:
 
 permissions:
