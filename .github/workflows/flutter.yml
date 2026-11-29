@@ -119,6 +119,14 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
+      # Tous les plugins iOS passent par Swift Package Manager
+      - name: Remove CocoaPods integration
+        working-directory: ios
+        run: |
+          if [ -f Podfile ]; then
+            pod deintegrate
+            rm -f Podfile Podfile.lock
+          fi
       - run: flutter build ios --release --no-codesign
       - name: Create IPA
         run: |
