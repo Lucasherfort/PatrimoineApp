@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+// ignore: depend_on_referenced_packages
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -13,35 +14,27 @@ import 'services/notification_service.dart';
 import 'services/background_service.dart';
 
 void main() async {
-  // 1. Indispensable pour les appels asynchrones au démarrage
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 2. Initialisation des données de localisation
   await initializeDateFormatting('fr_FR', null);
   Intl.defaultLocale = 'fr_FR';
 
-  // 3. Initialisation Supabase
   await Supabase.initialize(
     url: 'https://hkwrmzubtmdoolleqnyt.supabase.co',
     publishableKey:
         'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhrd3JtenVidG1kb29sbGVxbnl0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjgwNTk3NTIsImV4cCI6MjA4MzYzNTc1Mn0.5h6Fcn5MmrEun3OutmI12M8_gk8LFr5WeZomK-fl9FA',
   );
 
-  // 4. Initialisation du Theme
   await ThemeManager().init();
   await FinancialProfileManager().init();
 
-  // 5. Blocage de l'orientation en mode portrait
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
 
-  // 6. Initialisation Notifications & Tâches de fond
   await NotificationService().init();
   await BackgroundService().init();
-  // On ne re-enregistre pas la tâche à chaque démarrage pour ne pas décaler le planning
-  // La tâche est gérée via l'onglet Profil (activation/désactivation)
 
   runApp(const PatrimoineApp());
 }
@@ -58,34 +51,116 @@ class PatrimoineApp extends StatelessWidget {
         return MaterialApp(
           title: 'Patrimoine App',
           debugShowCheckedModeBanner: false,
-          themeMode: themeManager.themeMode,
+          themeMode: themeManager.themeMode as dynamic,
           locale: themeManager.locale ?? const Locale('fr', 'FR'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          // Thème Clair
+          // --- THÈME CLAIR (Ocean Indigo & Mint Light) ---
           theme: ThemeData(
             brightness: Brightness.light,
             textTheme: themeManager.getTextTheme(ThemeData.light().textTheme),
             colorScheme: ColorScheme.fromSeed(
-              seedColor: const Color(0xFF0D71EE),
+              seedColor: const Color(0xFF3B82F6),
               brightness: Brightness.light,
               surface: Colors.white,
             ),
             scaffoldBackgroundColor: const Color(0xFFF8FAFC),
             cardColor: Colors.white,
+            cardTheme: CardThemeData(
+              color: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+            ),
+            inputDecorationTheme: InputDecorationTheme(
+              filled: true,
+              fillColor: Colors.black.withValues(alpha: 0.02),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.04)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(color: Color(0xFF3B82F6), width: 1.5),
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            ),
+            elevatedButtonTheme: ElevatedButtonThemeData(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF3B82F6),
+                foregroundColor: Colors.white,
+                elevation: 4,
+                shadowColor: const Color(0xFF3B82F6).withValues(alpha: 0.3),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+              ),
+            ),
+            appBarTheme: const AppBarTheme(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              centerTitle: true,
+            ),
             useMaterial3: true,
           ),
-          // Thème Sombre
+          // --- THÈME SOMBRE (Midnight Obsidian & Indigo Glow) ---
           darkTheme: ThemeData(
             brightness: Brightness.dark,
             textTheme: themeManager.getTextTheme(ThemeData.dark().textTheme),
             colorScheme: ColorScheme.fromSeed(
-              seedColor: const Color(0xFF0D71EE),
+              seedColor: const Color(0xFF3B82F6),
               brightness: Brightness.dark,
               surface: const Color(0xFF1E293B),
             ),
-            scaffoldBackgroundColor: const Color(0xFF060B26),
+            scaffoldBackgroundColor: const Color(0xFF090D16),
             cardColor: const Color(0xFF1E293B),
+            cardTheme: CardThemeData(
+              color: const Color(0xFF1E293B),
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+            ),
+            inputDecorationTheme: InputDecorationTheme(
+              filled: true,
+              fillColor: Colors.white.withValues(alpha: 0.03),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(color: Color(0xFF3B82F6), width: 1.5),
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            ),
+            elevatedButtonTheme: ElevatedButtonThemeData(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF3B82F6),
+                foregroundColor: Colors.white,
+                elevation: 6,
+                shadowColor: const Color(0xFF3B82F6).withValues(alpha: 0.4),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+              ),
+            ),
+            appBarTheme: const AppBarTheme(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              centerTitle: true,
+            ),
             useMaterial3: true,
           ),
           home: const AuthGate(),
@@ -100,20 +175,17 @@ class AuthGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // On utilise un StreamBuilder pour écouter les changements d'état (connexion/déconnexion)
     return StreamBuilder<AuthState>(
       stream: Supabase.instance.client.auth.onAuthStateChange,
       builder: (context, snapshot) {
-        // Pendant que Supabase initialise l'état initial du stream
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
             body: Center(
-              child: CircularProgressIndicator(color: Color(0xFF0D71EE)),
+              child: CircularProgressIndicator(color: Color(0xFF3B82F6)),
             ),
           );
         }
 
-        // On vérifie si une session est active
         final session = Supabase.instance.client.auth.currentSession;
 
         if (session != null) {

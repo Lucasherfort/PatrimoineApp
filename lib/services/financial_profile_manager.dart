@@ -26,54 +26,46 @@ class FinancialProfileManager with ChangeNotifier {
   double get inflationRate => _inflationRate;
 
   Future<void> init() async {
-    _monthlyNetSalary = await _settingsService.getMonthlyNetSalary() ?? 0.0;
+    _monthlyNetSalary = await _settingsService.getMonthlyNetSalary();
     _monthlyInvestment = await _settingsService.getMonthlyInvestment() ?? 0.0;
-    _retirementDesiredIncome =
-        await _settingsService.getRetirementDesiredIncome() ?? 0.0;
-    _retirementEstimatedPension =
-        await _settingsService.getRetirementEstimatedPension() ?? 0.0;
+    _retirementDesiredIncome = await _settingsService.getRetirementDesiredIncome();
+    _retirementEstimatedPension = await _settingsService.getRetirementEstimatedPension();
     _retirementSwr = await _settingsService.getRetirementSwr();
     _inflationRate = await _settingsService.getInflationRate();
     notifyListeners();
   }
 
   Future<void> setMonthlyNetSalary(double value) async {
-    if (_monthlyNetSalary == value) return;
     _monthlyNetSalary = value;
     await _settingsService.setMonthlyNetSalary(value);
     notifyListeners();
   }
 
   Future<void> setMonthlyInvestment(double value) async {
-    if (_monthlyInvestment == value) return;
     _monthlyInvestment = value;
     await _settingsService.setMonthlyInvestment(value);
     notifyListeners();
   }
 
   Future<void> setRetirementDesiredIncome(double value) async {
-    if (_retirementDesiredIncome == value) return;
     _retirementDesiredIncome = value;
     await _settingsService.setRetirementDesiredIncome(value);
     notifyListeners();
   }
 
   Future<void> setRetirementEstimatedPension(double value) async {
-    if (_retirementEstimatedPension == value) return;
     _retirementEstimatedPension = value;
     await _settingsService.setRetirementEstimatedPension(value);
     notifyListeners();
   }
 
   Future<void> setRetirementSwr(double value) async {
-    if (_retirementSwr == value) return;
     _retirementSwr = value;
     await _settingsService.setRetirementSwr(value);
     notifyListeners();
   }
 
   Future<void> setInflationRate(double value) async {
-    if (_inflationRate == value) return;
     _inflationRate = value;
     await _settingsService.setInflationRate(value);
     notifyListeners();

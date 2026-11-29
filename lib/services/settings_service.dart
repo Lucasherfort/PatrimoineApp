@@ -8,24 +8,28 @@ class SettingsService {
   factory SettingsService() => _instance;
   SettingsService._internal();
 
-  static const _keyThemeMode = 'theme_mode';
-  static const _keyMonthlyNetSalary = 'monthly_net_salary';
-  static const _keyMonthlyInvestment = 'monthly_investment';
-  static const _keyRetirementDesiredIncome = 'retirement_desired_income';
-  static const _keyRetirementEstimatedPension = 'retirement_estimated_pension';
-  static const _keyRetirementSwr = 'retirement_swr';
-  static const _keyInflationRate = 'inflation_rate';
-  static const _keyNotificationsEnabled = 'notifications_enabled';
-  static const _keyLanguageCode = 'language_code';
-  static const _keyAppFont = 'app_font';
+  static const String _keyThemeMode = 'theme_mode';
+  static const String _keyLanguageCode = 'language_code';
+  static const String _keyAppFont = 'app_font';
+  static const String _keyMonthlyNetSalary = 'monthly_net_salary';
+  static const String _keyMonthlyInvestment = 'monthly_investment';
+  static const String _keyRetirementDesiredIncome = 'retirement_desired_income';
+  static const String _keyRetirementEstimatedPension = 'retirement_estimated_pension';
+  static const String _keyRetirementSwr = 'retirement_swr';
+  static const String _keyInflationRate = 'inflation_rate';
+  static const String _keyNotificationsEnabled = 'notifications_enabled';
 
   Future<AppThemeMode> getThemeMode() async {
     final prefs = await SharedPreferences.getInstance();
     final value = prefs.getString(_keyThemeMode);
-
-    if (value == 'light') return AppThemeMode.light;
-    if (value == 'dark') return AppThemeMode.dark;
-    return AppThemeMode.adaptive;
+    switch (value) {
+      case 'light':
+        return AppThemeMode.light;
+      case 'dark':
+        return AppThemeMode.dark;
+      default:
+        return AppThemeMode.adaptive;
+    }
   }
 
   Future<void> setThemeMode(AppThemeMode mode) async {
@@ -33,76 +37,25 @@ class SettingsService {
     await prefs.setString(_keyThemeMode, mode.name);
   }
 
-  Future<double?> getMonthlyNetSalary() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getDouble(_keyMonthlyNetSalary);
-  }
-
-  Future<void> setMonthlyNetSalary(double value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(_keyMonthlyNetSalary, value);
-  }
-
-  Future<double?> getMonthlyInvestment() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getDouble(_keyMonthlyInvestment);
-  }
-
-  Future<void> setMonthlyInvestment(double value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(_keyMonthlyInvestment, value);
-  }
-
-  // --- Retraite ---
-
-  Future<double?> getRetirementDesiredIncome() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getDouble(_keyRetirementDesiredIncome);
-  }
-
-  Future<void> setRetirementDesiredIncome(double value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(_keyRetirementDesiredIncome, value);
-  }
-
-  Future<double?> getRetirementEstimatedPension() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getDouble(_keyRetirementEstimatedPension);
-  }
-
-  Future<void> setRetirementEstimatedPension(double value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(_keyRetirementEstimatedPension, value);
-  }
-
-  Future<double> getRetirementSwr() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getDouble(_keyRetirementSwr) ?? 4.0;
-  }
-
-  Future<void> setRetirementSwr(double value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(_keyRetirementSwr, value);
-  }
-
-  Future<double> getInflationRate() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getDouble(_keyInflationRate) ?? 2.0;
-  }
-
-  Future<void> setInflationRate(double value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(_keyInflationRate, value);
+  ThemeMode mapToThemeMode(AppThemeMode mode) {
+    switch (mode) {
+      case AppThemeMode.light:
+        return ThemeMode.light;
+      case AppThemeMode.dark:
+        return ThemeMode.dark;
+      case AppThemeMode.adaptive:
+        return ThemeMode.system;
+    }
   }
 
   Future<bool> areNotificationsEnabled() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_keyNotificationsEnabled) ?? false;
+    return prefs.getBool(_keyNotificationsEnabled) ?? true;
   }
 
-  Future<void> setNotificationsEnabled(bool value) async {
+  Future<void> setNotificationsEnabled(bool val) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_keyNotificationsEnabled, value);
+    await prefs.setBool(_keyNotificationsEnabled, val);
   }
 
   Future<String?> getLanguageCode() async {
@@ -110,13 +63,9 @@ class SettingsService {
     return prefs.getString(_keyLanguageCode);
   }
 
-  Future<void> setLanguageCode(String? code) async {
+  Future<void> setLanguageCode(String code) async {
     final prefs = await SharedPreferences.getInstance();
-    if (code == null) {
-      await prefs.remove(_keyLanguageCode);
-    } else {
-      await prefs.setString(_keyLanguageCode, code);
-    }
+    await prefs.setString(_keyLanguageCode, code);
   }
 
   Future<String> getAppFont() async {
@@ -129,14 +78,63 @@ class SettingsService {
     await prefs.setString(_keyAppFont, fontName);
   }
 
-  ThemeMode mapToThemeMode(AppThemeMode mode) {
-    switch (mode) {
-      case AppThemeMode.light:
-        return ThemeMode.light;
-      case AppThemeMode.dark:
-        return ThemeMode.dark;
-      case AppThemeMode.adaptive:
-        return ThemeMode.system;
-    }
+  Future<double> getMonthlyNetSalary() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getDouble(_keyMonthlyNetSalary) ?? 0.0;
+  }
+
+  Future<void> setMonthlyNetSalary(double val) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_keyMonthlyNetSalary, val);
+  }
+
+  Future<double?> getMonthlyInvestment() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getDouble(_keyMonthlyInvestment);
+  }
+
+  Future<void> setMonthlyInvestment(double val) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_keyMonthlyInvestment, val);
+  }
+
+  Future<double> getRetirementDesiredIncome() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getDouble(_keyRetirementDesiredIncome) ?? 0.0;
+  }
+
+  Future<void> setRetirementDesiredIncome(double val) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_keyRetirementDesiredIncome, val);
+  }
+
+  Future<double> getRetirementEstimatedPension() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getDouble(_keyRetirementEstimatedPension) ?? 0.0;
+  }
+
+  Future<void> setRetirementEstimatedPension(double val) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_keyRetirementEstimatedPension, val);
+  }
+
+  Future<double> getRetirementSwr() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getDouble(_keyRetirementSwr) ?? 4.0;
+  }
+
+  Future<void> setRetirementSwr(double val) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_keyRetirementSwr, val);
+  }
+
+  Future<double> getInflationRate() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getDouble(_keyInflationRate) ?? 2.0;
+  }
+
+  Future<void> setInflationRate(double val) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_keyInflationRate, val);
   }
 }

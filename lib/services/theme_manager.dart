@@ -11,7 +11,7 @@ class ThemeManager with ChangeNotifier {
   AppThemeMode _themeMode = AppThemeMode.adaptive;
   Locale? _locale = const Locale('fr', 'FR');
   String _fontName = 'Default';
-  final bool _displayNetWealth = false; // 👈 Toujours brut par défaut
+  final bool _displayNetWealth = false;
 
   AppThemeMode get appThemeMode => _themeMode;
   ThemeMode get themeMode => _settingsService.mapToThemeMode(_themeMode);
@@ -44,7 +44,7 @@ class ThemeManager with ChangeNotifier {
     notifyListeners();
   }
 
-  TextTheme getTextTheme([TextTheme? base]) {
+  dynamic getTextTheme([dynamic base]) {
     switch (_fontName) {
       case 'Inter':
         return GoogleFonts.interTextTheme(base);

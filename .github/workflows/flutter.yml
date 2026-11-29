@@ -2,6 +2,7 @@ name: Flutter CI/CD (Android, Windows, iOS)
 
 on:
   push:
+    branches: [dev]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -37,7 +38,6 @@ jobs:
   build-android:
     name: Build Android
     needs: check
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -89,7 +89,6 @@ jobs:
   build-windows:
     name: Build Windows
     needs: check
-    if: github.event_name != 'pull_request'
     runs-on: windows-2025
     timeout-minutes: 30
     steps:
@@ -113,7 +112,6 @@ jobs:
   build-ios:
     name: Build iOS (unsigned)
     needs: check
-    if: github.event_name != 'pull_request'
     runs-on: macos-26
     timeout-minutes: 45
     steps:

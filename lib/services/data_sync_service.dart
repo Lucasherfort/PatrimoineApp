@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 class DataSyncService extends ChangeNotifier {
   static final DataSyncService _instance = DataSyncService._internal();
