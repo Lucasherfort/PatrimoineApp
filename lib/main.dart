@@ -12,6 +12,7 @@ import 'services/theme_manager.dart';
 import 'services/financial_profile_manager.dart';
 import 'services/notification_service.dart';
 import 'services/background_service.dart';
+import 'services/settings_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -51,7 +52,11 @@ class PatrimoineApp extends StatelessWidget {
         return MaterialApp(
           title: 'Patrimoine App',
           debugShowCheckedModeBanner: false,
-          themeMode: themeManager.themeMode as dynamic,
+          themeMode: themeManager.appThemeMode == AppThemeMode.light
+              ? ThemeMode.light
+              : themeManager.appThemeMode == AppThemeMode.dark
+                  ? ThemeMode.dark
+                  : ThemeMode.system,
           locale: themeManager.locale ?? const Locale('fr', 'FR'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,

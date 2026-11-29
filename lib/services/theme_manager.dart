@@ -14,7 +14,16 @@ class ThemeManager with ChangeNotifier {
   final bool _displayNetWealth = false;
 
   AppThemeMode get appThemeMode => _themeMode;
-  ThemeMode get themeMode => _settingsService.mapToThemeMode(_themeMode);
+  dynamic get themeMode {
+    switch (_themeMode) {
+      case AppThemeMode.light:
+        return ThemeMode.light;
+      case AppThemeMode.dark:
+        return ThemeMode.dark;
+      case AppThemeMode.adaptive:
+        return ThemeMode.system;
+    }
+  }
   Locale? get locale => _locale;
   String get fontName => _fontName;
   bool get displayNetWealth => _displayNetWealth;
