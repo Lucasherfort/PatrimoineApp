@@ -134,14 +134,11 @@ class _BudgetPageState extends State<BudgetPage> {
           ),
         ],
       ),
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 70),
-        child: FloatingActionButton(
-          onPressed: () => _showAddFlowDialog(context),
-          backgroundColor: colorBlue,
-          elevation: 4,
-          child: const Icon(Icons.add, color: Colors.white),
-        ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _showAddFlowDialog(context),
+        backgroundColor: colorBlue,
+        elevation: 4,
+        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }

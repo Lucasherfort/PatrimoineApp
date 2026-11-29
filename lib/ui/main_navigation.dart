@@ -21,7 +21,8 @@ class _MainNavigationState extends State<MainNavigation> {
   String appVersion = '';
   String appName = 'Patrimoine 360';
 
-  static const Color colorPrimary = Color(0xFF3B82F6);
+  // Couleur officielle
+  static const Color colorBlueMain = Color(0xFF0D71EE);
 
   final GlobalKey<HomePageState> _homeKey = GlobalKey<HomePageState>();
 
@@ -62,97 +63,45 @@ class _MainNavigationState extends State<MainNavigation> {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      resizeToAvoidBottomInset: false,
       backgroundColor: theme.scaffoldBackgroundColor,
-      body: Stack(
-        children: [
-          IndexedStack(index: _currentIndex, children: pages),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              margin: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? const Color(0xFF1E293B).withValues(alpha: 0.9)
-                    : Colors.white.withValues(alpha: 0.95),
-                borderRadius: BorderRadius.circular(32),
-                border: Border.all(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.08)
-                      : Colors.black.withValues(alpha: 0.06),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.08),
-                    blurRadius: 20,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _buildNavItem(
-                      0, Icons.business_center_rounded, l10n.navHome, isDark),
-                  _buildNavItem(
-                      1, Icons.bar_chart_rounded, l10n.navAnalysis, isDark),
-                  _buildNavItem(
-                      2, Icons.pie_chart_rounded, l10n.navBudget, isDark),
-                  _buildNavItem(3, Icons.rocket_launch_rounded,
-                      l10n.navSimulators, isDark),
-                  _buildNavItem(4, Icons.menu_rounded, l10n.navProfile, isDark),
-                ],
-              ),
-            ),
+      body: IndexedStack(index: _currentIndex, children: pages),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+        backgroundColor: theme.cardColor,
+        selectedItemColor: colorBlueMain,
+        unselectedItemColor:
+            isDark ? Colors.white.withValues(alpha: 0.4) : Colors.black26,
+        type: BottomNavigationBarType.fixed,
+        showUnselectedLabels: true,
+        selectedFontSize: 12,
+        unselectedFontSize: 12,
+        items: [
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.business_center),
+            label: l10n.navHome,
+          ),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.bar_chart),
+            label: l10n.navAnalysis,
+          ),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.pie_chart_rounded),
+            label: l10n.navBudget,
+          ),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.rocket_launch_rounded),
+            label: l10n.navSimulators,
+          ),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.menu),
+            label: l10n.navProfile,
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildNavItem(int index, IconData icon, String label, bool isDark) {
-    final bool isSelected = _currentIndex == index;
-
-    return GestureDetector(
-      onTap: () => setState(() => _currentIndex = index),
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeInOut,
-        padding:
-            EdgeInsets.symmetric(horizontal: isSelected ? 14 : 10, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? colorPrimary.withValues(alpha: 0.15)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              color: isSelected
-                  ? colorPrimary
-                  : (isDark ? Colors.white54 : Colors.black45),
-              size: 22,
-            ),
-            if (isSelected) ...[
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: colorPrimary,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ],
-        ),
       ),
     );
   }

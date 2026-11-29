@@ -24,6 +24,7 @@ class ThemeManager with ChangeNotifier {
         return ThemeMode.system;
     }
   }
+
   Locale? get locale => _locale;
   String get fontName => _fontName;
   bool get displayNetWealth => _displayNetWealth;

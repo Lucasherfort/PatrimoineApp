@@ -1,5 +1,4 @@
-// ignore: depend_on_referenced_packages
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -87,13 +86,16 @@ class PatrimoineApp extends StatelessWidget {
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.04)),
+                borderSide:
+                    BorderSide(color: Colors.black.withValues(alpha: 0.04)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: Color(0xFF3B82F6), width: 1.5),
+                borderSide:
+                    const BorderSide(color: Color(0xFF3B82F6), width: 1.5),
               ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             ),
             elevatedButtonTheme: ElevatedButtonThemeData(
               style: ElevatedButton.styleFrom(
@@ -104,7 +106,8 @@ class PatrimoineApp extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
               ),
             ),
             appBarTheme: const AppBarTheme(
@@ -123,7 +126,7 @@ class PatrimoineApp extends StatelessWidget {
               brightness: Brightness.dark,
               surface: const Color(0xFF1E293B),
             ),
-            scaffoldBackgroundColor: const Color(0xFF090D16),
+            scaffoldBackgroundColor: const Color(0xFF060B26),
             cardColor: const Color(0xFF1E293B),
             cardTheme: CardThemeData(
               color: const Color(0xFF1E293B),
@@ -141,13 +144,16 @@ class PatrimoineApp extends StatelessWidget {
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+                borderSide:
+                    BorderSide(color: Colors.white.withValues(alpha: 0.06)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: Color(0xFF3B82F6), width: 1.5),
+                borderSide:
+                    const BorderSide(color: Color(0xFF3B82F6), width: 1.5),
               ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             ),
             elevatedButtonTheme: ElevatedButtonThemeData(
               style: ElevatedButton.styleFrom(
@@ -158,7 +164,8 @@ class PatrimoineApp extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
               ),
             ),
             appBarTheme: const AppBarTheme(

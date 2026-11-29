@@ -28,8 +28,10 @@ class FinancialProfileManager with ChangeNotifier {
   Future<void> init() async {
     _monthlyNetSalary = await _settingsService.getMonthlyNetSalary();
     _monthlyInvestment = await _settingsService.getMonthlyInvestment() ?? 0.0;
-    _retirementDesiredIncome = await _settingsService.getRetirementDesiredIncome();
-    _retirementEstimatedPension = await _settingsService.getRetirementEstimatedPension();
+    _retirementDesiredIncome =
+        await _settingsService.getRetirementDesiredIncome();
+    _retirementEstimatedPension =
+        await _settingsService.getRetirementEstimatedPension();
     _retirementSwr = await _settingsService.getRetirementSwr();
     _inflationRate = await _settingsService.getInflationRate();
     notifyListeners();

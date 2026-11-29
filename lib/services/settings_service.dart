@@ -14,7 +14,8 @@ class SettingsService {
   static const String _keyMonthlyNetSalary = 'monthly_net_salary';
   static const String _keyMonthlyInvestment = 'monthly_investment';
   static const String _keyRetirementDesiredIncome = 'retirement_desired_income';
-  static const String _keyRetirementEstimatedPension = 'retirement_estimated_pension';
+  static const String _keyRetirementEstimatedPension =
+      'retirement_estimated_pension';
   static const String _keyRetirementSwr = 'retirement_swr';
   static const String _keyInflationRate = 'inflation_rate';
   static const String _keyNotificationsEnabled = 'notifications_enabled';
