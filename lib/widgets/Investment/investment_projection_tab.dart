@@ -313,7 +313,7 @@ class _InvestmentProjectionTabState extends State<InvestmentProjectionTab> {
               const SizedBox(width: 16),
               Expanded(
                 child: _buildNumericInput(
-                  "PnL actuel (€)",
+                  "Gains / Pertes (€)",
                   _pnlController,
                   (val) => setState(() {
                     _pastPnL = val;
@@ -557,7 +557,7 @@ class _InvestmentProjectionTabState extends State<InvestmentProjectionTab> {
               ),
             ),
             SizedBox(
-              width: 80,
+              width: 120,
               child: TextField(
                 controller: controller,
                 keyboardType: TextInputType.number,
