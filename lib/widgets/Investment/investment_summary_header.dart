@@ -147,10 +147,11 @@ class _InvestmentSummaryHeaderState extends State<InvestmentSummaryHeader> {
                 const SizedBox(height: 32),
 
                 Text(
-                  "Estimation nette",
-                  style: textStyle.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.5,
+                  "ESTIMATION NETTE",
+                  style: textStyle.labelSmall?.copyWith(
+                    color: isDark ? Colors.white38 : Colors.black38,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
                   ),
                 ),
                 const SizedBox(height: 24),

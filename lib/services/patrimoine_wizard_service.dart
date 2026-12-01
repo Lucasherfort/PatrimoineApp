@@ -255,6 +255,19 @@ class PatrimoineWizardService {
     return banks;
   }
 
+  Future<List<Bank>> getAllBanksForLiquiditySource({
+    required int categoryId,
+    required int liquidityCategoryId,
+  }) async {
+    final response = await _supabase
+        .from(LiquiditySourceTable.tableName)
+        .select('${LiquiditySourceTable.bankId}, $_selectBankNested')
+        .eq(LiquiditySourceTable.categoryId, categoryId)
+        .eq(LiquiditySourceTable.liquidityCategoryId, liquidityCategoryId);
+
+    return response.map<Bank>(_bankFromNested).toList();
+  }
+
   Future<List<Bank>> getBanksForSavingsSource({
     required int categoryId,
     required int savingsCategoryId,

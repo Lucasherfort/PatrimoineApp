@@ -163,7 +163,7 @@ class LiquidityAccountCard extends StatelessWidget {
           ),
           title: const Text("Supprimer le compte"),
           content: Text(
-            "Voulez-vous vraiment supprimer le compte ${account.sourceName} ?",
+            "Êtes-vous sûr de vouloir supprimer le compte courant ${account.bankName} ?",
           ),
           actions: [
             TextButton(

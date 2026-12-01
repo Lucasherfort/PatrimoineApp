@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../bdd/investment_source_table.dart';
-import '../../bdd/liquidity_source_table.dart';
-import '../../bdd/savings_source_table.dart';
-import '../../bdd/user_investment_account_table.dart';
-import '../../bdd/user_liquidity_account_table.dart';
-import '../../bdd/user_savings_account_table.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../../models/patrimoine/patrimoine_category.dart';
 import '../../models/source_item.dart';
 import '../../models/bank.dart';
 import '../../services/patrimoine_wizard_service.dart';
+import '../../bdd/user_liquidity_account_table.dart';
+import '../../bdd/user_savings_account_table.dart';
+import '../../bdd/user_investment_account_table.dart';
+import '../../bdd/liquidity_source_table.dart';
+import '../../bdd/savings_source_table.dart';
+import '../../bdd/investment_source_table.dart';
 
 class AddPatrimoineWizard extends StatefulWidget {
   const AddPatrimoineWizard({super.key});
@@ -29,6 +30,11 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
   bool isLoading = true;
   bool isSaving = false;
 
+  // Comptes existants pour les restrictions (griser au lieu de cacher)
+  Set<int> _existingLiquidityBankIds = {};
+  Set<String> _existingSavingsNames = {};
+  Set<String> _existingInvestmentNames = {};
+
   // Étape 1 : Catégories
   List<PatrimoineCategory> categories = [];
   PatrimoineCategory? selectedCategory;
@@ -46,6 +52,7 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
   void initState() {
     super.initState();
     _loadCategories();
+    _fetchExistingAccounts();
     _searchController.addListener(_onSearchChanged);
   }
 
@@ -53,6 +60,62 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _fetchExistingAccounts() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+    try {
+      final liqRes = await Supabase.instance.client
+          .from('user_liquidity_account')
+          .select('liquidity_source:liquidity_source_id(bank_id)')
+          .eq('user_id', user.id);
+
+      Set<int> liqBanks = {};
+      for (final item in liqRes) {
+        final src = item['liquidity_source'] as Map<String, dynamic>?;
+        final bankId = src?['bank_id'] as int?;
+        if (bankId != null) liqBanks.add(bankId);
+      }
+
+      final savRes = await Supabase.instance.client
+          .from(UserSavingsAccountTable.tableName)
+          .select(
+              'savings_source:savings_source_id(savings_category:savings_category_id(name))')
+          .eq('user_id', user.id);
+
+      Set<String> savNames = {};
+      for (final item in savRes) {
+        final src = item['savings_source'] as Map<String, dynamic>?;
+        final cat = src?['savings_category'] as Map<String, dynamic>?;
+        final name = (cat?['name'] as String? ?? '').toLowerCase();
+        savNames.add(name);
+      }
+
+      final invRes = await Supabase.instance.client
+          .from(UserInvestmentAccountTable.tableName)
+          .select(
+              'investment_source:investment_source_id(investment_category:investment_category_id(name))')
+          .eq('user_id', user.id);
+
+      Set<String> invNames = {};
+      for (final item in invRes) {
+        final src = item['investment_source'] as Map<String, dynamic>?;
+        final cat = src?['investment_category'] as Map<String, dynamic>?;
+        final name = (cat?['name'] as String? ?? '').toLowerCase();
+        invNames.add(name);
+      }
+
+      if (mounted) {
+        setState(() {
+          _existingLiquidityBankIds = liqBanks;
+          _existingSavingsNames = savNames;
+          _existingInvestmentNames = invNames;
+        });
+      }
+    } catch (e) {
+      debugPrint("Erreur fetch existing accounts: $e");
+    }
   }
 
   void _onSearchChanged() {
@@ -109,11 +172,10 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
 
   Future<void> _loadBanksForSource(SourceItem source) async {
     if (source.type == 'real_estate') {
-      // Pour l'immobilier, on saute l'étape des banques
       setState(() {
         selectedSource = source;
         selectedBank = null;
-        currentStep = 2; // On va directement à l'étape finale de saisie
+        currentStep = 2;
       });
       return;
     }
@@ -121,7 +183,6 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
     setState(() => isLoading = true);
     try {
       final loadedBanks = await _loadBanksBySourceType(source);
-      // Tri par ordre alphabétique
       loadedBanks.sort(
         (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
       );
@@ -139,10 +200,31 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
     }
   }
 
+  Future<List<Bank>> _loadBanksBySourceType(SourceItem source) async {
+    if (selectedCategory == null) return [];
+    if (source.type == 'liquidity') {
+      return await _wizardService.getAllBanksForLiquiditySource(
+        categoryId: selectedCategory!.id,
+        liquidityCategoryId: source.id,
+      );
+    } else if (source.type == 'savings') {
+      return await _wizardService.getBanksForSavingsSource(
+        categoryId: selectedCategory!.id,
+        savingsCategoryId: source.id,
+      );
+    } else if (source.type == 'investment') {
+      return await _wizardService.getBanksForInvestmentSource(
+        categoryId: selectedCategory!.id,
+        investmentCategoryId: source.id,
+      );
+    }
+    return [];
+  }
+
   void _showError(String message) {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message), backgroundColor: Colors.red),
+        SnackBar(content: Text(message), backgroundColor: Colors.redAccent),
       );
     }
   }
@@ -163,91 +245,8 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
     }
 
     setState(() => isSaving = true);
-    debugPrint(
-      'Début sauvegarde patrimoine. Type source: ${selectedSource?.type}',
-    );
-
-    final String sourceNameLower = selectedSource!.name.toLowerCase();
 
     try {
-      // 1. Contrôle Livret A (un seul toute banque confondu)
-      if (sourceNameLower.contains('livret a')) {
-        final existingLivretA = await Supabase.instance.client
-            .from(UserSavingsAccountTable.tableName)
-            .select(
-                'id, savings_source:savings_source_id(savings_category:savings_category_id(name))')
-            .eq('user_id', user.id);
-
-        bool hasLivretA = false;
-        for (final item in existingLivretA) {
-          final src = item['savings_source'] as Map<String, dynamic>?;
-          final cat = src?['savings_category'] as Map<String, dynamic>?;
-          final name = (cat?['name'] as String? ?? '').toLowerCase();
-          if (name.contains('livret a')) {
-            hasLivretA = true;
-            break;
-          }
-        }
-        if (hasLivretA) {
-          setState(() => isSaving = false);
-          _showError(
-              "Vous possédez déjà un Livret A. La loi n'en autorise qu'un seul par personne, toutes banques confondues.");
-          return;
-        }
-      }
-
-      // 2. Contrôle LDDS (un seul toute banque confondu)
-      if (sourceNameLower.contains('ldds') || sourceNameLower.contains('ldd')) {
-        final existingLdds = await Supabase.instance.client
-            .from(UserSavingsAccountTable.tableName)
-            .select(
-                'id, savings_source:savings_source_id(savings_category:savings_category_id(name))')
-            .eq('user_id', user.id);
-
-        bool hasLdds = false;
-        for (final item in existingLdds) {
-          final src = item['savings_source'] as Map<String, dynamic>?;
-          final cat = src?['savings_category'] as Map<String, dynamic>?;
-          final name = (cat?['name'] as String? ?? '').toLowerCase();
-          if (name.contains('ldds') || name.contains('ldd')) {
-            hasLdds = true;
-            break;
-          }
-        }
-        if (hasLdds) {
-          setState(() => isSaving = false);
-          _showError(
-              "Vous possédez déjà un LDDS. La loi n'en autorise qu'un seul par personne, toutes banques confondues.");
-          return;
-        }
-      }
-
-      // 3. Contrôle PEA (un seul toute banque confondu)
-      if (sourceNameLower.contains('pea')) {
-        final existingPea = await Supabase.instance.client
-            .from(UserInvestmentAccountTable.tableName)
-            .select(
-                'id, investment_source:investment_source_id(investment_category:investment_category_id(name))')
-            .eq('user_id', user.id);
-
-        bool hasPea = false;
-        for (final item in existingPea) {
-          final src = item['investment_source'] as Map<String, dynamic>?;
-          final cat = src?['investment_category'] as Map<String, dynamic>?;
-          final name = (cat?['name'] as String? ?? '').toLowerCase();
-          if (name.contains('pea')) {
-            hasPea = true;
-            break;
-          }
-        }
-        if (hasPea) {
-          setState(() => isSaving = false);
-          _showError(
-              "Vous possédez déjà un PEA. La loi n'en autorise qu'un seul par personne, toutes banques confondues.");
-          return;
-        }
-      }
-
       if (selectedSource!.type == 'liquidity') {
         final existing = await Supabase.instance.client
             .from(LiquiditySourceTable.tableName)
@@ -306,240 +305,170 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
           });
         }
       } else if (selectedSource!.type == 'real_estate') {
-        debugPrint(
-          'Insertion RealEstate: id_cat=${selectedSource!.id}, label=${_searchController.text}',
-        );
         await Supabase.instance.client.from('user_real_estate_asset').insert({
           'user_id': user.id,
           'category_id': selectedSource!.id,
-          'label': _searchController.text.isNotEmpty
-              ? _searchController.text
+          'label': _searchController.text.trim().isNotEmpty
+              ? _searchController.text.trim()
               : selectedSource!.name,
           'amount': 0,
         });
-        debugPrint('Insertion RealEstate réussie');
       }
 
-      _showSuccess('Élément ajouté avec succès');
-      if (mounted) Navigator.pop(context, true);
+      setState(() => isSaving = false);
+      _showSuccess('Compte ajouté avec succès !');
+      if (mounted) {
+        Navigator.pop(context, true);
+      }
     } catch (e) {
-      debugPrint('Erreur lors de la sauvegarde: $e');
-      _showError('Erreur lors de la création: $e');
-    } finally {
-      if (mounted) setState(() => isSaving = false);
-    }
-  }
-
-  Future<List<Bank>> _loadBanksBySourceType(SourceItem source) {
-    switch (source.type) {
-      case 'liquidity':
-        return _wizardService.getBanksForLiquiditySource(
-          categoryId: selectedCategory!.id,
-          liquidityCategoryId: source.id,
-        );
-      case 'savings':
-        return _wizardService.getBanksForSavingsSource(
-          categoryId: selectedCategory!.id,
-          savingsCategoryId: source.id,
-        );
-      case 'investment':
-        return _wizardService.getBanksForInvestmentSource(
-          categoryId: selectedCategory!.id,
-          investmentCategoryId: source.id,
-        );
-      default:
-        return Future.value([]);
+      setState(() => isSaving = false);
+      _showError('Erreur lors de l\'ajout : $e');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    const Color colorBlue = Color(0xFF0D71EE);
-    final theme = Theme.of(context);
-
     return Container(
-      height: MediaQuery.of(context).size.height,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: BoxDecoration(color: theme.scaffoldBackgroundColor),
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 20),
-            _buildHeader(context),
-            const SizedBox(height: 24),
-            _buildProgressIndicator(),
-            const SizedBox(height: 24),
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
-                child: isLoading
-                    ? const Center(
-                        child: CircularProgressIndicator(color: colorBlue),
-                      )
-                    : _buildStepContent(context),
+      height: MediaQuery.of(context).size.height * 0.85,
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+      ),
+      child: Column(
+        children: [
+          // Drag handle & Header
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                if (currentStep > 0)
+                  IconButton(
+                    onPressed: () {
+                      setState(() {
+                        currentStep--;
+                        if (currentStep == 0) selectedCategory = null;
+                        if (currentStep == 1) selectedSource = null;
+                      });
+                    },
+                    icon:
+                        const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+                  )
+                else
+                  const SizedBox(width: 32),
+                Text(
+                  _getTitleForStep(),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close_rounded, size: 22),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
+
+          // Content
+          Expanded(
+            child: isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: _buildCurrentStepView(),
+                  ),
+          ),
+
+          // Footer / Navigation
+          if (currentStep == 2 && selectedSource?.type == 'real_estate')
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton(
+                  onPressed: isSaving ? null : _savePatrimoine,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF0D71EE),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  child: isSaving
+                      ? const CircularProgressIndicator(color: Colors.white)
+                      : const Text(
+                          "Ajouter le bien",
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                ),
               ),
             ),
-            const SizedBox(height: 20),
-            _buildNavigationButtons(),
-            const SizedBox(height: 20),
-          ],
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    String title = "Ajouter un compte";
-    if (currentStep == 0) title = "Catégorie de patrimoine";
-    if (currentStep == 1) title = "Type de compte";
-    if (currentStep == 2) {
-      title = selectedSource?.type == 'real_estate'
-          ? "Nom de votre actif"
-          : "Établissement bancaire";
-    }
-
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: theme.textTheme.titleLarge?.color,
-                ),
-              ),
-              if (selectedCategory != null && currentStep > 0)
-                Text(
-                  selectedCategory!.name == 'RealEstate'
-                      ? "Immobilier"
-                      : selectedCategory!.label,
-                  style: TextStyle(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.4)
-                        : Colors.black45,
-                    fontSize: 13,
-                  ),
-                ),
-            ],
-          ),
-        ),
-        IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: Icon(
-            Icons.close,
-            color: isDark ? Colors.white54 : Colors.black45,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildProgressIndicator() {
-    return Row(
-      children: List.generate(3, (index) {
-        final bool isActive = index <= currentStep;
-        return Expanded(
-          child: Container(
-            height: 4,
-            margin: EdgeInsets.only(right: index < 2 ? 8 : 0),
-            decoration: BoxDecoration(
-              color: isActive
-                  ? const Color(0xFF0D71EE)
-                  : (Theme.of(context).brightness == Brightness.dark
-                      ? Colors.white12
-                      : Colors.black.withValues(alpha: 0.05)),
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-        );
-      }),
-    );
-  }
-
-  Widget _buildStepContent(BuildContext context) {
+  String _getTitleForStep() {
     switch (currentStep) {
       case 0:
-        return _buildCategoryGrid(context);
+        return "Sélectionnez la catégorie";
+      case 1:
+        return "Type de compte";
+      case 2:
+        return selectedSource?.type == 'real_estate'
+            ? "Nom du bien"
+            : "Choisissez la banque";
+      default:
+        return "Ajouter un compte";
+    }
+  }
+
+  Widget _buildCurrentStepView() {
+    switch (currentStep) {
+      case 0:
+        return _buildCategoryList();
       case 1:
         return _buildSourceList(context);
       case 2:
         if (selectedSource?.type == 'real_estate') {
-          return _buildRealEstateNamingStep(context);
+          return _buildRealEstateInput();
         }
         return _buildBankSearchableList(context);
       default:
-        return const SizedBox();
+        return const SizedBox.shrink();
     }
   }
 
-  Widget _buildRealEstateNamingStep(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 8),
-        Text(
-          "Donnez un nom personnalisé à cet actif (ex: Maison de campagne, Caution appartement Lyon...)",
-          style: TextStyle(
-            color: isDark ? Colors.white54 : Colors.black54,
-            fontSize: 14,
-          ),
-        ),
-        const SizedBox(height: 24),
-        TextField(
-          controller: _searchController, // On réutilise ce controller
-          autofocus: true,
-          style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color),
-          decoration: InputDecoration(
-            hintText: "Nom de l'actif",
-            hintStyle: TextStyle(
-              color: isDark ? Colors.white24 : Colors.black26,
-            ),
-            filled: true,
-            fillColor: isDark
-                ? Colors.white.withValues(alpha: 0.05)
-                : Colors.black.withValues(alpha: 0.03),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide.none,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCategoryGrid(BuildContext context) {
-    return GridView.builder(
-      shrinkWrap: true,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
-        childAspectRatio: 1.1,
-      ),
+  Widget _buildCategoryList() {
+    return ListView.separated(
       itemCount: categories.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final category = categories[index];
         final bool isSelected = selectedCategory?.id == category.id;
 
-        IconData icon = Icons.help_outline;
-        if (category.name == 'Cash') icon = Icons.euro_rounded;
-        if (category.name.contains('Saving')) icon = Icons.savings_rounded;
-        if (category.name.contains('Investments')) {
-          icon = Icons.trending_up_rounded;
-        }
-
+        IconData icon = Icons.account_balance_wallet_rounded;
+        Color color = const Color(0xFF0D71EE);
         String label = category.label;
-        if (category.name == 'RealEstate') {
+
+        final nameLower = category.name.toLowerCase();
+        if (nameLower.contains('cash') || nameLower.contains('liquidity')) {
+          icon = Icons.euro_rounded;
+          color = Colors.amber;
+        } else if (nameLower.contains('saving')) {
+          icon = Icons.savings_rounded;
+          color = Colors.blue;
+        } else if (nameLower.contains('investment')) {
+          icon = Icons.trending_up_rounded;
+          color = Colors.purple;
+        } else if (category.name == 'RealEstate' ||
+            nameLower.contains('real')) {
           icon = Icons.home_work_rounded;
+          color = Colors.orange;
           label = "Immobilier";
         }
 
@@ -547,6 +476,7 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
           context,
           title: label,
           icon: icon,
+          color: color,
           isSelected: isSelected,
           onTap: () {
             setState(() => selectedCategory = category);
@@ -564,15 +494,68 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
       itemBuilder: (context, index) {
         final source = sources[index];
         final bool isSelected = selectedSource?.id == source.id;
+        final String nameLower = source.name.toLowerCase();
+
+        bool isEnabled = true;
+        String? subtitle;
+
+        if (nameLower.contains('livret a') &&
+            _existingSavingsNames.any((n) => n.contains('livret a'))) {
+          isEnabled = false;
+          subtitle = "Déjà possédé (un seul autorisé)";
+        } else if ((nameLower.contains('ldds') || nameLower.contains('ldd')) &&
+            _existingSavingsNames.any(
+              (n) => n.contains('ldds') || n.contains('ldd'),
+            )) {
+          isEnabled = false;
+          subtitle = "Déjà possédé (un seul autorisé)";
+        } else if (nameLower.contains('pea') &&
+            _existingInvestmentNames.any((n) => n.contains('pea'))) {
+          isEnabled = false;
+          subtitle = "Déjà possédé (un seul autorisé)";
+        }
+
+        IconData fallbackIcon = Icons.account_balance_wallet_rounded;
+        Color fallbackColor = Colors.blue;
+        if (source.type == 'liquidity') {
+          fallbackIcon = Icons.euro_rounded;
+          fallbackColor = Colors.amber;
+        } else if (source.type == 'savings') {
+          fallbackIcon = Icons.savings_rounded;
+          fallbackColor = Colors.blue;
+        } else if (source.type == 'investment') {
+          fallbackIcon = Icons.trending_up_rounded;
+          fallbackColor = Colors.purple;
+        } else if (source.type == 'real_estate') {
+          fallbackColor = Colors.orange;
+          if (nameLower.contains('principale')) {
+            fallbackIcon = Icons.home_rounded;
+          } else if (nameLower.contains('secondaire')) {
+            fallbackIcon = Icons.beach_access_rounded;
+          } else if (nameLower.contains('locatif')) {
+            fallbackIcon = Icons.apartment_rounded;
+          } else if (nameLower.contains('caution')) {
+            fallbackIcon = Icons.security_rounded;
+          } else {
+            fallbackIcon = Icons.home_work_rounded;
+          }
+        }
 
         return _buildSelectionTile(
           context,
           title: source.name,
           isSelected: isSelected,
-          onTap: () {
-            setState(() => selectedSource = source);
-            _loadBanksForSource(source);
-          },
+          enabled: isEnabled,
+          subtitle: subtitle,
+          fallbackIcon: fallbackIcon,
+          fallbackColor: fallbackColor,
+          logoUrl: "",
+          onTap: isEnabled
+              ? () {
+                  setState(() => selectedSource = source);
+                  _loadBanksForSource(source);
+                }
+              : () {},
         );
       },
     );
@@ -622,16 +605,82 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
                   itemBuilder: (context, index) {
                     final bank = filteredBanks[index];
                     final bool isSelected = selectedBank?.id == bank.id;
+
+                    bool isEnabled = true;
+                    String? subtitle;
+
+                    if (selectedSource?.type == 'liquidity' &&
+                        _existingLiquidityBankIds.contains(bank.id)) {
+                      isEnabled = false;
+                      subtitle =
+                          "Compte courant déjà existant dans cette banque";
+                    }
+
+                    IconData fallbackIcon = Icons.account_balance;
+                    Color fallbackColor = Colors.blue;
+                    if (selectedSource?.type == 'liquidity') {
+                      fallbackIcon = Icons.euro_rounded;
+                      fallbackColor = Colors.amber;
+                    } else if (selectedSource?.type == 'savings') {
+                      fallbackIcon = Icons.savings_rounded;
+                      fallbackColor = Colors.blue;
+                    } else if (selectedSource?.type == 'investment') {
+                      fallbackIcon = Icons.trending_up_rounded;
+                      fallbackColor = Colors.purple;
+                    }
+
                     return _buildSelectionTile(
                       context,
                       title: bank.name,
                       isSelected: isSelected,
                       compact: true,
                       logoUrl: bank.logoUrl,
-                      onTap: () => setState(() => selectedBank = bank),
+                      enabled: isEnabled,
+                      subtitle: subtitle,
+                      fallbackIcon: fallbackIcon,
+                      fallbackColor: fallbackColor,
+                      onTap: isEnabled
+                          ? () => setState(() => selectedBank = bank)
+                          : () {},
                     );
                   },
                 ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRealEstateInput() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Donnez un nom ou un libellé à votre bien :",
+          style: TextStyle(
+            color: isDark ? Colors.white70 : Colors.black87,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _searchController,
+          autofocus: true,
+          style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color),
+          decoration: InputDecoration(
+            hintText: "Ex: Résidence principale, Studio Lyon...",
+            hintStyle: TextStyle(
+              color: isDark ? Colors.white24 : Colors.black26,
+            ),
+            filled: true,
+            fillColor: isDark
+                ? Colors.white.withValues(alpha: 0.05)
+                : Colors.black.withValues(alpha: 0.03),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide.none,
+            ),
+          ),
         ),
       ],
     );
@@ -641,10 +690,10 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
     BuildContext context, {
     required String title,
     required IconData icon,
+    required Color color,
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    const Color colorBlue = Color(0xFF0D71EE);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return InkWell(
       onTap: onTap,
@@ -652,41 +701,43 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
       child: Container(
         decoration: BoxDecoration(
           color: isSelected
-              ? colorBlue.withValues(alpha: 0.1)
+              ? color.withValues(alpha: 0.15)
               : (isDark
                   ? Colors.white.withValues(alpha: 0.05)
                   : Colors.black.withValues(alpha: 0.02)),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected
-                ? colorBlue
+                ? color
                 : (isDark
                     ? Colors.white12
                     : Colors.black.withValues(alpha: 0.05)),
-            width: 2,
+            width: 1.5,
           ),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+        padding: const EdgeInsets.all(20),
+        child: Row(
           children: [
-            Icon(
-              icon,
-              color: isSelected
-                  ? colorBlue
-                  : (isDark ? Colors.white : Colors.black54),
-              size: 32,
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Icon(icon, color: color, size: 24),
             ),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: isSelected
-                    ? (isDark ? Colors.white : colorBlue)
-                    : (isDark ? Colors.white70 : Colors.black54),
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
               ),
             ),
+            if (isSelected)
+              Icon(Icons.check_circle_rounded, color: color, size: 24),
           ],
         ),
       ),
@@ -696,153 +747,117 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
   Widget _buildSelectionTile(
     BuildContext context, {
     required String title,
-    String? subtitle,
     required bool isSelected,
     required VoidCallback onTap,
     bool compact = false,
     String? logoUrl,
+    bool enabled = true,
+    String? subtitle,
+    IconData fallbackIcon = Icons.account_balance,
+    Color fallbackColor = Colors.blue,
   }) {
     const Color colorBlue = Color(0xFF0D71EE);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: compact ? 12 : 16,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? colorBlue.withValues(alpha: 0.1)
-              : (isDark
-                  ? Colors.white.withValues(alpha: 0.05)
-                  : Colors.black.withValues(alpha: 0.02)),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isSelected
-                ? colorBlue
-                : (isDark
-                    ? Colors.white12
-                    : Colors.black.withValues(alpha: 0.05)),
-            width: 1.5,
+    return Opacity(
+      opacity: enabled ? 1.0 : 0.4,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: compact ? 12 : 16,
           ),
-        ),
-        child: Row(
-          children: [
-            if (logoUrl != null) ...[
+          decoration: BoxDecoration(
+            color: isSelected
+                ? colorBlue.withValues(alpha: 0.1)
+                : (isDark
+                    ? Colors.white.withValues(alpha: 0.05)
+                    : Colors.black.withValues(alpha: 0.02)),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isSelected
+                  ? colorBlue
+                  : (isDark
+                      ? Colors.white12
+                      : Colors.black.withValues(alpha: 0.05)),
+              width: 1.5,
+            ),
+          ),
+          child: Row(
+            children: [
               Container(
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.05)
-                      : Colors.black.withValues(alpha: 0.03),
+                  color: fallbackColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: logoUrl.isEmpty
+                  child: (logoUrl == null || logoUrl.isEmpty)
                       ? Icon(
-                          Icons.account_balance,
-                          color: isDark ? Colors.white24 : Colors.black12,
-                          size: 20,
+                          fallbackIcon,
+                          color: fallbackColor,
+                          size: 18,
                         )
-                      : Image.network(
-                          logoUrl,
+                      : CachedNetworkImage(
+                          imageUrl: logoUrl,
                           fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) => Icon(
-                            Icons.account_balance,
-                            color: isDark ? Colors.white24 : Colors.black12,
-                            size: 20,
+                          placeholder: (context, url) => Center(
+                            child: SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                    fallbackColor),
+                              ),
+                            ),
+                          ),
+                          errorWidget: (context, url, error) => Icon(
+                            fallbackIcon,
+                            color: fallbackColor,
+                            size: 18,
                           ),
                         ),
                 ),
               ),
               const SizedBox(width: 12),
-            ],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: isDark ? Colors.white : Colors.black,
-                      fontWeight:
-                          isSelected ? FontWeight.bold : FontWeight.normal,
-                      fontSize: compact ? 14 : 16,
-                    ),
-                  ),
-                  if (subtitle != null)
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      subtitle,
+                      title,
                       style: TextStyle(
-                        color: isDark ? Colors.white38 : Colors.black38,
-                        fontSize: 12,
+                        color: isDark ? Colors.white : Colors.black,
+                        fontWeight:
+                            isSelected ? FontWeight.w900 : FontWeight.bold,
+                        fontSize: compact ? 14 : 16,
                       ),
                     ),
-                ],
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          color: Colors.redAccent.withValues(alpha: 0.9),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ),
-            if (isSelected)
-              const Icon(Icons.check_circle, color: colorBlue, size: 20),
-          ],
+              if (isSelected)
+                const Icon(Icons.check_circle_rounded,
+                    color: colorBlue, size: 20),
+            ],
+          ),
         ),
       ),
-    );
-  }
-
-  Widget _buildNavigationButtons() {
-    if (currentStep == 0) return const SizedBox.shrink();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Row(
-      children: [
-        Expanded(
-          child: TextButton(
-            onPressed: isSaving ? null : () => setState(() => currentStep--),
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              foregroundColor: isDark ? Colors.white54 : Colors.black45,
-            ),
-            child: const Text('Précédent'),
-          ),
-        ),
-        const SizedBox(width: 16),
-        if (currentStep == 2)
-          Expanded(
-            child: ElevatedButton(
-              onPressed: (selectedBank != null ||
-                          selectedSource?.type == 'real_estate') &&
-                      !isSaving
-                  ? _savePatrimoine
-                  : null,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0D71EE),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                elevation: 0,
-              ),
-              child: isSaving
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Text(
-                      'Enregistrer',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-            ),
-          ),
-      ],
     );
   }
 }
