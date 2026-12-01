@@ -68,6 +68,10 @@ class HomePageState extends State<HomePage> {
     if (!mounted) return;
     setState(() => isLoading = true);
 
+    // Vider le cache des images pour recharger les logos mis à jour sur Supabase
+    PaintingBinding.instance.imageCache.clear();
+    PaintingBinding.instance.imageCache.clearLiveImages();
+
     try {
       final total =
           await _patrimoineService.getPatrimoineGross(); // 👈 Toujours brut
