@@ -640,7 +640,10 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
                       fallbackIcon: fallbackIcon,
                       fallbackColor: fallbackColor,
                       onTap: isEnabled
-                          ? () => setState(() => selectedBank = bank)
+                          ? () {
+                              setState(() => selectedBank = bank);
+                              _savePatrimoine();
+                            }
                           : () {},
                     );
                   },

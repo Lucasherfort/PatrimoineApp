@@ -37,15 +37,13 @@ class _AnalysisPageState extends State<AnalysisPage> {
     super.initState();
     _loadAllData();
     FinancialProfileManager().addListener(_loadAllData);
-    DataSyncService().addListener(
-      _loadAllData,
-    ); // 👈 Écoute les mises à jour globales
+    DataSyncService().addListener(_loadAllData);
   }
 
   @override
   void dispose() {
     FinancialProfileManager().removeListener(_loadAllData);
-    DataSyncService().removeListener(_loadAllData); // 👈 Nettoyage
+    DataSyncService().removeListener(_loadAllData);
     super.dispose();
   }
 
@@ -59,7 +57,6 @@ class _AnalysisPageState extends State<AnalysisPage> {
       final monthlyInv = manager.monthlyInvestment;
       final monthlySalary = manager.monthlyNetSalary;
 
-      // Récupération des composantes
       await _patrimoineService.getInvestmentsValue();
       await _patrimoineService.getNetPatrimoine();
       final expenses = await BudgetService().getTotalOutgoings();
@@ -135,10 +132,6 @@ class _AnalysisPageState extends State<AnalysisPage> {
 
                     // Gains Hero
                     _buildGainsHero(context),
-                    const SizedBox(height: 32),
-
-                    // --- PARCOURS D'INDÉPENDANCE ---
-                    _buildIndependenceRoadmap(isDark),
                     const SizedBox(height: 32),
 
                     // 1. Couverture des dépenses
@@ -242,95 +235,6 @@ class _AnalysisPageState extends State<AnalysisPage> {
     );
   }
 
-  Widget _buildIndependenceRoadmap(bool isDark) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.02) : Colors.white,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.05)
-              : Colors.black.withValues(alpha: 0.03),
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          _buildRoadmapStep(
-            icon: Icons.shopping_bag_outlined,
-            label: AppLocalizations.of(context)!.needs,
-            isAchieved: _passiveGains >= _totalExpenses && _totalExpenses > 0,
-            color: Colors.orange,
-          ),
-          _buildRoadmapStep(
-            icon: Icons.auto_graph_outlined,
-            label: AppLocalizations.of(context)!.growth,
-            isAchieved:
-                _passiveGains >= _monthlyInvestment && _monthlyInvestment > 0,
-            color: const Color(0xFF0D71EE),
-          ),
-          _buildRoadmapStep(
-            icon: Icons.star_outline_rounded,
-            label: AppLocalizations.of(context)!.liberty,
-            isAchieved:
-                _passiveGains >= _monthlyNetSalary && _monthlyNetSalary > 0,
-            color: const Color(0xFF8B5CF6),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRoadmapStep({
-    required IconData icon,
-    required String label,
-    required bool isAchieved,
-    required Color color,
-  }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: isAchieved
-                ? color.withValues(alpha: 0.15)
-                : (isDark
-                    ? Colors.white.withValues(alpha: 0.03)
-                    : Colors.black.withValues(alpha: 0.03)),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: isAchieved ? color : Colors.transparent,
-              width: 2,
-            ),
-          ),
-          child: Icon(
-            icon,
-            color: isAchieved
-                ? color
-                : (isDark
-                    ? Colors.white10
-                    : Colors.black.withValues(alpha: 0.1)),
-            size: 20,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 8,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 0.5,
-            color: isAchieved
-                ? (isDark ? Colors.white70 : Colors.black87)
-                : (isDark ? Colors.white10 : Colors.black12),
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildHeader(bool isDark) {
     final l10n = AppLocalizations.of(context)!;
     return Column(
@@ -348,7 +252,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
         ),
         const SizedBox(height: 4),
         Text(
-          l10n.independencePilot,
+          l10n.navAnalysis,
           style: TextStyle(
             color: isDark ? Colors.white : const Color(0xFF0F172A),
             fontSize: 26,
@@ -368,26 +272,25 @@ class _AnalysisPageState extends State<AnalysisPage> {
     required IconData icon,
     required Color color,
     required String unit,
-    bool isRatio = false,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final double progression = target > 0
-        ? (current / target).clamp(0.0, 1.0)
-        : (current > 0 ? 1.0 : 0.0);
-    final bool isReached = progression >= 1.0;
+    final double progress =
+        target > 0 ? (current / target).clamp(0.0, 1.0) : 0.0;
+    final bool isAchieved = target > 0 && current >= target;
 
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(24),
+        color: isDark ? Colors.white.withValues(alpha: 0.02) : Colors.white,
+        borderRadius: BorderRadius.circular(28),
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.05)
-              : Colors.black.withValues(alpha: 0.02),
+              : Colors.black.withValues(alpha: 0.03),
         ),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
@@ -395,89 +298,74 @@ class _AnalysisPageState extends State<AnalysisPage> {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                child: Icon(icon, color: color, size: 18),
+                child: Icon(icon, color: color, size: 20),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 11,
-                        letterSpacing: 0.5,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: isDark ? Colors.white : const Color(0xFF0F172A),
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
                       style: TextStyle(
-                        color: isDark ? Colors.white24 : Colors.black26,
-                        fontSize: 10,
+                        fontSize: 12,
+                        color: isDark ? Colors.white38 : Colors.black38,
                       ),
                     ),
                   ],
                 ),
               ),
-              if (isReached)
-                const Icon(
-                  Icons.check_circle_rounded,
-                  color: Colors.green,
-                  size: 18,
+              if (isAchieved)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.green.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Text(
+                    "Atteint 🎉",
+                    style: TextStyle(
+                      color: Colors.green,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 11,
+                    ),
+                  ),
                 ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Progression",
-                    style: TextStyle(
-                      color: isDark ? Colors.white24 : Colors.black26,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    "${(progression * 100).toInt()}%",
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                      color: color,
-                    ),
-                  ),
-                ],
+              Text(
+                "${_formatAmount(current)} $unit",
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 16,
+                  color: color,
+                ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    "Objectif",
-                    style: TextStyle(
-                      color: isDark ? Colors.white24 : Colors.black26,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    isRatio
-                        ? "$target $unit"
-                        : "${_formatAmount(target, includeSymbol: false)} $unit",
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
+              Text(
+                "Cible : ${_formatAmount(target)} $unit",
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                  color: isDark ? Colors.white38 : Colors.black38,
+                ),
               ),
             ],
           ),
@@ -485,12 +373,12 @@ class _AnalysisPageState extends State<AnalysisPage> {
           ClipRRect(
             borderRadius: BorderRadius.circular(100),
             child: LinearProgressIndicator(
-              value: progression,
-              minHeight: 5,
+              value: progress,
+              minHeight: 8,
               backgroundColor: isDark
-                  ? Colors.white10
+                  ? Colors.white.withValues(alpha: 0.05)
                   : Colors.black.withValues(alpha: 0.05),
-              valueColor: AlwaysStoppedAnimation<Color>(color),
+              valueColor: AlwaysStoppedAnimation(color),
             ),
           ),
         ],
