@@ -352,7 +352,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "${_formatAmount(current)} $unit",
+                "${(progress * 100).toStringAsFixed(0)} %",
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
                   fontSize: 16,

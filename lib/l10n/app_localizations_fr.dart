@@ -12,7 +12,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appTitle => 'Patrimoine 360';
 
   @override
-  String get navHome => 'Accueil';
+  String get navHome => 'Comptes';
 
   @override
   String get navBudget => 'Budget';

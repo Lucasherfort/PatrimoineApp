@@ -104,7 +104,7 @@ abstract class AppLocalizations {
   /// No description provided for @navHome.
   ///
   /// In fr, this message translates to:
-  /// **'Accueil'**
+  /// **'Comptes'**
   String get navHome;
 
   /// No description provided for @navBudget.

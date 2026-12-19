@@ -12,7 +12,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Wealth 360';
 
   @override
-  String get navHome => 'Home';
+  String get navHome => 'Accounts';
 
   @override
   String get navBudget => 'Budget';
