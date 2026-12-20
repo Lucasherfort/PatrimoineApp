@@ -55,7 +55,8 @@ class _AnalysisPageState extends State<AnalysisPage> {
       final liquidity = await _patrimoineService.getLiquidityValue();
       final savings = await _patrimoineService.getSavingsValue();
       final expenses = await _budgetService.getTotalOutgoings();
-      final annualGains = await _patrimoineService.getEstimatedAnnualInvestmentGains();
+      final annualGains =
+          await _patrimoineService.getEstimatedAnnualInvestmentGains();
 
       final manager = FinancialProfileManager();
 
@@ -104,9 +105,8 @@ class _AnalysisPageState extends State<AnalysisPage> {
 
     // Calculations
     final totalEmergencyFund = _liquidityValue + _savingsValue;
-    final monthsCovered = _monthlyExpenses > 0
-        ? totalEmergencyFund / _monthlyExpenses
-        : 0.0;
+    final monthsCovered =
+        _monthlyExpenses > 0 ? totalEmergencyFund / _monthlyExpenses : 0.0;
     final emergencyProgress = (monthsCovered / 6.0).clamp(0.0, 1.0);
 
     String emergencyStatus;
@@ -123,7 +123,8 @@ class _AnalysisPageState extends State<AnalysisPage> {
     }
 
     final expenseProgress = _calculateCoverage(_passiveGains, _monthlyExpenses);
-    final investmentProgress = _calculateCoverage(_passiveGains, _monthlyInvestment);
+    final investmentProgress =
+        _calculateCoverage(_passiveGains, _monthlyInvestment);
     final salaryProgress = _calculateCoverage(_passiveGains, _monthlyNetSalary);
 
     return Scaffold(
@@ -160,7 +161,8 @@ class _AnalysisPageState extends State<AnalysisPage> {
                         Text(
                           l10n.navAnalysis,
                           style: TextStyle(
-                            color: isDark ? Colors.white : const Color(0xFF0F172A),
+                            color:
+                                isDark ? Colors.white : const Color(0xFF0F172A),
                             fontSize: 24,
                             fontWeight: FontWeight.w900,
                             letterSpacing: -0.5,
@@ -177,10 +179,14 @@ class _AnalysisPageState extends State<AnalysisPage> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.white,
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.03)
+                        : Colors.white,
                     borderRadius: BorderRadius.circular(22),
                     border: Border.all(
-                      color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.06)
+                          : Colors.black.withValues(alpha: 0.04),
                     ),
                   ),
                   child: Row(
@@ -235,7 +241,9 @@ class _AnalysisPageState extends State<AnalysisPage> {
                               style: TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.w900,
-                                color: isDark ? Colors.white : const Color(0xFF0F172A),
+                                color: isDark
+                                    ? Colors.white
+                                    : const Color(0xFF0F172A),
                               ),
                             ),
                           ],
@@ -281,7 +289,8 @@ class _AnalysisPageState extends State<AnalysisPage> {
                   icon: Icons.sync_alt_rounded,
                   iconColor: colorBlue,
                   title: l10n.investmentCoverage,
-                  valueText: "${(investmentProgress * 100).toStringAsFixed(0)} %",
+                  valueText:
+                      "${(investmentProgress * 100).toStringAsFixed(0)} %",
                   subText: "DCA",
                   badgeColor: colorBlue,
                   progress: investmentProgress,
