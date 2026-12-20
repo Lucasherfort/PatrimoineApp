@@ -279,6 +279,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                   subText: "Dépenses",
                   badgeColor: Colors.orange,
                   progress: expenseProgress,
+                  targetText: "${_formatAmount(_monthlyExpenses)}/mois",
                 ),
                 const SizedBox(height: 12),
 
@@ -294,6 +295,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                   subText: "DCA",
                   badgeColor: colorBlue,
                   progress: investmentProgress,
+                  targetText: "${_formatAmount(_monthlyInvestment)}/mois",
                 ),
                 const SizedBox(height: 12),
 
@@ -308,6 +310,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                   subText: "Salaire net",
                   badgeColor: const Color(0xFF8B5CF6),
                   progress: salaryProgress,
+                  targetText: "${_formatAmount(_monthlyNetSalary)}/mois",
                 ),
                 const SizedBox(height: 20),
               ],
@@ -328,6 +331,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
     required String subText,
     required Color badgeColor,
     required double progress,
+    String? targetText,
   }) {
     return Container(
       width: double.infinity,
@@ -402,7 +406,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                 ),
               ),
               Text(
-                "${(progress * 100).toStringAsFixed(0)}% de la cible",
+                targetText ?? "${(progress * 100).toStringAsFixed(0)}% de la cible",
                 style: TextStyle(
                   fontSize: 11,
                   color: isDark ? Colors.white38 : Colors.black38,
