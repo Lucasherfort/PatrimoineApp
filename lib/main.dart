@@ -12,6 +12,7 @@ import 'services/financial_profile_manager.dart';
 import 'services/notification_service.dart';
 import 'services/background_service.dart';
 import 'services/settings_service.dart';
+import 'services/biometric_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -182,11 +183,160 @@ class PatrimoineApp extends StatelessWidget {
   }
 }
 
-class AuthGate extends StatelessWidget {
+class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
   @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
+  bool _isLocked = false;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _checkStartupSecurity();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _checkResumeSecurity();
+    }
+  }
+
+  Future<void> _checkStartupSecurity() async {
+    final biometricEnabled = await BiometricService().isEnabled();
+    if (biometricEnabled) {
+      setState(() {
+        _isLocked = true;
+        _isLoading = false;
+      });
+      _authenticate();
+    } else {
+      setState(() {
+        _isLocked = false;
+        _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> _checkResumeSecurity() async {
+    final biometricEnabled = await BiometricService().isEnabled();
+    if (biometricEnabled && !_isLocked) {
+      setState(() {
+        _isLocked = true;
+      });
+      _authenticate();
+    }
+  }
+
+  Future<void> _authenticate() async {
+    final success = await BiometricService().authenticate(
+      localizedReason: 'Déverrouillez pour accéder à votre patrimoine',
+    );
+    if (success) {
+      setState(() {
+        _isLocked = false;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(color: Color(0xFF3B82F6)),
+        ),
+      );
+    }
+
+    if (_isLocked) {
+      return Scaffold(
+        backgroundColor: const Color(0xFF060B26),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.05),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.lock_outline,
+                    size: 64,
+                    color: Color(0xFF3B82F6),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                const Text(
+                  "Application Verrouillée",
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  "Veuillez vous authentifier pour accéder à votre patrimoine.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white70, fontSize: 14),
+                ),
+                const SizedBox(height: 36),
+                ElevatedButton.icon(
+                  onPressed: _authenticate,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF0D71EE),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 28,
+                      vertical: 16,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  icon: const Icon(Icons.fingerprint),
+                  label: const Text(
+                    "Déverrouiller",
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextButton(
+                  onPressed: () {
+                    // Si l'utilisateur annule ou souhaite se connecter autrement
+                    setState(() {
+                      _isLocked = false;
+                    });
+                  },
+                  child: const Text(
+                    "Se connecter",
+                    style: TextStyle(color: Colors.white54, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return StreamBuilder<AuthState>(
       stream: Supabase.instance.client.auth.onAuthStateChange,
       builder: (context, snapshot) {

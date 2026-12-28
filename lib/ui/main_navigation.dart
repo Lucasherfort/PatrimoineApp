@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:patrimoine360/services/biometric_service.dart';
 
 import '../l10n/app_localizations.dart';
 import 'home_page.dart';
@@ -16,8 +15,7 @@ class MainNavigation extends StatefulWidget {
   State<MainNavigation> createState() => _MainNavigationState();
 }
 
-class _MainNavigationState extends State<MainNavigation>
-    with WidgetsBindingObserver {
+class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
 
   String appVersion = '';
@@ -28,49 +26,10 @@ class _MainNavigationState extends State<MainNavigation>
 
   final GlobalKey<HomePageState> _homeKey = GlobalKey<HomePageState>();
 
-  bool _isAuthenticating = false;
-  bool _hasAuthenticated = false;
-
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _loadAppInfo();
-    _checkBiometricAuth();
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _checkBiometricAuth();
-    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
-      _hasAuthenticated = false;
-    }
-  }
-
-  Future<void> _checkBiometricAuth() async {
-    if (_isAuthenticating || _hasAuthenticated) return;
-
-    final isEnabled = await BiometricService().isEnabled();
-    if (!isEnabled) return;
-
-    _isAuthenticating = true;
-    try {
-      final success = await BiometricService().authenticate(
-        localizedReason: 'Déverrouillez pour accéder à votre patrimoine',
-      );
-      if (success) {
-        _hasAuthenticated = true;
-      }
-    } finally {
-      _isAuthenticating = false;
-    }
   }
 
   Future<void> _loadAppInfo() async {
