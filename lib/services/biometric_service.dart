@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,8 +12,11 @@ class BiometricService {
   final LocalAuthentication _auth = LocalAuthentication();
   static const String _keyBiometricEnabled = 'is_biometric_enabled';
 
-  /// Vérifie si l'appareil supporte la biométrie et si du matériel est disponible
+  /// Vérifie si l'appareil supporte la biométrie et si du matériel est disponible (Android / iOS uniquement)
   Future<bool> isAvailable() async {
+    if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) {
+      return false;
+    }
     try {
       final bool canAuthenticateWithBiometrics = await _auth.canCheckBiometrics;
       final bool canAuthenticate =
@@ -35,12 +40,14 @@ class BiometricService {
   }
 
   /// Déclenche l'authentification biométrique et retourne un message d'erreur explicite en cas d'échec
-  Future<String?> authenticateWithDetailedResult({required String localizedReason}) async {
+  Future<String?> authenticateWithDetailedResult(
+      {required String localizedReason}) async {
     try {
       final bool didAuthenticate = await _auth.authenticate(
         localizedReason: localizedReason,
         options: const AuthenticationOptions(
-          biometricOnly: false, // Permet le repli sur le code PIN/schéma si la biométrie n'est pas configurée
+          biometricOnly:
+              false, // Permet le repli sur le code PIN/schéma si la biométrie n'est pas configurée
           stickyAuth: true,
           useErrorDialogs: true,
         ),
@@ -66,7 +73,8 @@ class BiometricService {
 
   /// Méthode de compatibilité simple
   Future<bool> authenticate({required String localizedReason}) async {
-    final result = await authenticateWithDetailedResult(localizedReason: localizedReason);
+    final result =
+        await authenticateWithDetailedResult(localizedReason: localizedReason);
     return result == null;
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:patrimoine360/services/settings_service.dart';
@@ -503,6 +505,10 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _buildBiometricSection(BuildContext context) {
+    if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) {
+      return const SizedBox.shrink();
+    }
+
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 

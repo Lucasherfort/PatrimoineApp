@@ -406,7 +406,8 @@ class _AnalysisPageState extends State<AnalysisPage> {
                 ),
               ),
               Text(
-                targetText ?? "${(progress * 100).toStringAsFixed(0)}% de la cible",
+                targetText ??
+                    "${(progress * 100).toStringAsFixed(0)}% de la cible",
                 style: TextStyle(
                   fontSize: 11,
                   color: isDark ? Colors.white38 : Colors.black38,
