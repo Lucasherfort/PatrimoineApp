@@ -191,14 +191,14 @@ class AuthGate extends StatefulWidget {
 }
 
 class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
-  bool _isLocked = false;
   bool _isLoading = true;
+  bool _biometricAuthenticated = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _checkStartupSecurity();
+    _checkStartup();
   }
 
   @override
@@ -210,44 +210,43 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _checkResumeSecurity();
+      _checkResume();
     }
   }
 
-  Future<void> _checkStartupSecurity() async {
+  Future<void> _checkStartup() async {
     final biometricEnabled = await BiometricService().isEnabled();
     if (biometricEnabled) {
-      setState(() {
-        _isLocked = true;
-        _isLoading = false;
-      });
-      _authenticate();
+      final success = await BiometricService().authenticate(
+        localizedReason: 'Déverrouillez pour accéder à votre patrimoine',
+      );
+      if (mounted) {
+        setState(() {
+          _biometricAuthenticated = success;
+          _isLoading = false;
+        });
+      }
     } else {
-      setState(() {
-        _isLocked = false;
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _biometricAuthenticated = false;
+          _isLoading = false;
+        });
+      }
     }
   }
 
-  Future<void> _checkResumeSecurity() async {
+  Future<void> _checkResume() async {
     final biometricEnabled = await BiometricService().isEnabled();
-    if (biometricEnabled && !_isLocked) {
-      setState(() {
-        _isLocked = true;
-      });
-      _authenticate();
-    }
-  }
-
-  Future<void> _authenticate() async {
-    final success = await BiometricService().authenticate(
-      localizedReason: 'Déverrouillez pour accéder à votre patrimoine',
-    );
-    if (success) {
-      setState(() {
-        _isLocked = false;
-      });
+    if (biometricEnabled) {
+      final success = await BiometricService().authenticate(
+        localizedReason: 'Déverrouillez pour accéder à votre patrimoine',
+      );
+      if (mounted) {
+        setState(() {
+          _biometricAuthenticated = success;
+        });
+      }
     }
   }
 
@@ -261,101 +260,15 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
       );
     }
 
-    if (_isLocked) {
-      return Scaffold(
-        backgroundColor: const Color(0xFF060B26),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.lock_outline,
-                    size: 64,
-                    color: Color(0xFF3B82F6),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                const Text(
-                  "Application Verrouillée",
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  "Veuillez vous authentifier pour accéder à votre patrimoine.",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white70, fontSize: 14),
-                ),
-                const SizedBox(height: 36),
-                ElevatedButton.icon(
-                  onPressed: _authenticate,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0D71EE),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 28,
-                      vertical: 16,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                  icon: const Icon(Icons.fingerprint),
-                  label: const Text(
-                    "Déverrouiller",
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextButton(
-                  onPressed: () {
-                    // Si l'utilisateur annule ou souhaite se connecter autrement
-                    setState(() {
-                      _isLocked = false;
-                    });
-                  },
-                  child: const Text(
-                    "Se connecter",
-                    style: TextStyle(color: Colors.white54, fontSize: 13),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
+    // Si la biométrie est activée et a réussi, on autorise l'accès si la session existe
+    if (_biometricAuthenticated) {
+      final session = Supabase.instance.client.auth.currentSession;
+      if (session != null) {
+        return const MainNavigation();
+      }
     }
 
-    return StreamBuilder<AuthState>(
-      stream: Supabase.instance.client.auth.onAuthStateChange,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(color: Color(0xFF3B82F6)),
-            ),
-          );
-        }
-
-        final session = Supabase.instance.client.auth.currentSession;
-
-        if (session != null) {
-          return const MainNavigation();
-        } else {
-          return const LoginPage();
-        }
-      },
-    );
+    // Sinon (biométrie désactivée, ou échec/annulation, ou pas de session), on affiche toujours la page de connexion (LoginPage)
+    return const LoginPage();
   }
 }
