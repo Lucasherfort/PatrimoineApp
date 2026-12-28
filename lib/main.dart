@@ -5,14 +5,12 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import 'l10n/app_localizations.dart';
-import 'ui/main_navigation.dart';
 import 'ui/login_page.dart';
 import 'services/theme_manager.dart';
 import 'services/financial_profile_manager.dart';
 import 'services/notification_service.dart';
 import 'services/background_service.dart';
 import 'services/settings_service.dart';
-import 'services/biometric_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -183,112 +181,11 @@ class PatrimoineApp extends StatelessWidget {
   }
 }
 
-class AuthGate extends StatefulWidget {
+class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 
   @override
-  State<AuthGate> createState() => _AuthGateState();
-}
-
-class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
-  bool _isLoading = true;
-  bool _biometricPassed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _initializeAuth();
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _checkResumeBiometric();
-    }
-  }
-
-  Future<void> _initializeAuth() async {
-    final biometricEnabled = await BiometricService().isEnabled();
-    if (biometricEnabled) {
-      final success = await BiometricService().authenticate(
-        localizedReason: 'Déverrouillez pour accéder à votre patrimoine',
-      );
-      if (mounted) {
-        setState(() {
-          _biometricPassed = success;
-          _isLoading = false;
-        });
-      }
-    } else {
-      try {
-        await Supabase.instance.client.auth.signOut();
-      } catch (_) {}
-      if (mounted) {
-        setState(() {
-          _biometricPassed = false;
-          _isLoading = false;
-        });
-      }
-    }
-  }
-
-  Future<void> _checkResumeBiometric() async {
-    final biometricEnabled = await BiometricService().isEnabled();
-    if (biometricEnabled) {
-      final success = await BiometricService().authenticate(
-        localizedReason: 'Déverrouillez pour accéder à votre patrimoine',
-      );
-      if (mounted) {
-        setState(() {
-          _biometricPassed = success;
-        });
-      }
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(color: Color(0xFF3B82F6)),
-        ),
-      );
-    }
-
-    if (_biometricPassed) {
-      final session = Supabase.instance.client.auth.currentSession;
-      if (session != null) {
-        return const MainNavigation();
-      }
-    }
-
-    return StreamBuilder<AuthState>(
-      stream: Supabase.instance.client.auth.onAuthStateChange,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(color: Color(0xFF3B82F6)),
-            ),
-          );
-        }
-
-        final session = Supabase.instance.client.auth.currentSession;
-
-        if (session != null) {
-          return const MainNavigation();
-        } else {
-          return const LoginPage();
-        }
-      },
-    );
+    return const LoginPage();
   }
 }

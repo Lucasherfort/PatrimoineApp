@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/auth_service.dart';
+import '../services/biometric_service.dart';
+import 'main_navigation.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -16,6 +18,32 @@ class _LoginPageState extends State<LoginPage> {
 
   bool isLoading = false;
   String? errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkBiometricOnStartup();
+  }
+
+  Future<void> _checkBiometricOnStartup() async {
+    await Future.delayed(const Duration(milliseconds: 350));
+    if (!mounted) return;
+
+    final biometricEnabled = await BiometricService().isEnabled();
+    if (biometricEnabled) {
+      final success = await BiometricService().authenticate(
+        localizedReason: 'Déverrouillez pour accéder à votre patrimoine',
+      );
+      if (success && mounted) {
+        final session = Supabase.instance.client.auth.currentSession;
+        if (session != null) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => const MainNavigation()),
+          );
+        }
+      }
+    }
+  }
 
   // Palette de couleurs pour le thème clair
   static const Color colorBg = Color(0xFFF8FAFC);
