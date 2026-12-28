@@ -73,6 +73,11 @@ class _LoginPageState extends State<LoginPage> {
 
     try {
       await _authService.signIn(email: email, password: password);
+      if (mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const MainNavigation()),
+        );
+      }
     } on AuthException catch (e) {
       if (mounted) {
         if (e.message.contains('Invalid login credentials')) {
