@@ -5,6 +5,7 @@ import 'package:patrimoine360/services/theme_manager.dart';
 import 'package:patrimoine360/services/financial_profile_manager.dart';
 import 'package:patrimoine360/services/notification_service.dart';
 import 'package:patrimoine360/services/background_service.dart';
+import 'package:patrimoine360/services/biometric_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n/app_localizations.dart';
 import 'login_page.dart';
@@ -21,6 +22,8 @@ class _ProfilePageState extends State<ProfilePage> {
   late TextEditingController _salaryController;
   late TextEditingController _investmentController;
   bool _notificationsEnabled = false;
+  bool _biometricEnabled = false;
+  bool _biometricAvailable = false;
 
   @override
   void initState() {
@@ -41,8 +44,14 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Future<void> _loadSettings() async {
     final enabled = await SettingsService().areNotificationsEnabled();
+    final biometricAvailable = await BiometricService().isAvailable();
+    final biometricEnabled = await BiometricService().isEnabled();
     if (mounted) {
-      setState(() => _notificationsEnabled = enabled);
+      setState(() {
+        _notificationsEnabled = enabled;
+        _biometricAvailable = biometricAvailable;
+        _biometricEnabled = biometricEnabled;
+      });
     }
   }
 
@@ -64,6 +73,24 @@ class _ProfilePageState extends State<ProfilePage> {
 
     await SettingsService().setNotificationsEnabled(value);
     setState(() => _notificationsEnabled = value);
+  }
+
+  Future<void> _toggleBiometric(bool value) async {
+    if (value) {
+      final authenticated = await BiometricService().authenticate(
+        localizedReason: 'Veuillez vous authentifier pour activer la sécurité biométrique',
+      );
+      if (!authenticated) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("Authentification biométrique échouée")),
+          );
+        }
+        return;
+      }
+    }
+    await BiometricService().setEnabled(value);
+    setState(() => _biometricEnabled = value);
   }
 
   @override
@@ -174,6 +201,11 @@ class _ProfilePageState extends State<ProfilePage> {
 
                   // --- SECTION NOTIFICATIONS ---
                   _buildNotificationSection(context),
+
+                  const SizedBox(height: 24),
+
+                  // --- SECTION SÉCURITÉ BIOMÉTRIQUE ---
+                  _buildBiometricSection(context),
 
                   const SizedBox(height: 24),
 
@@ -476,6 +508,74 @@ class _ProfilePageState extends State<ProfilePage> {
               value: _notificationsEnabled,
               activeThumbColor: const Color(0xFF0D71EE),
               onChanged: _toggleNotifications,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBiometricSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "SÉCURITÉ",
+          style: TextStyle(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.4)
+                : Colors.black.withValues(alpha: 0.4),
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1.2,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            borderRadius: BorderRadius.circular(20),
+            border: isDark
+                ? null
+                : Border.all(color: Colors.black.withValues(alpha: 0.05)),
+          ),
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.05)
+                    : Colors.black.withValues(alpha: 0.03),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                Icons.fingerprint,
+                color: isDark ? Colors.white70 : Colors.black54,
+                size: 20,
+              ),
+            ),
+            title: const Text(
+              "Verrouillage biométrique",
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+            ),
+            subtitle: Text(
+              _biometricAvailable
+                  ? "Sécuriser l'accès avec Face ID / Empreinte"
+                  : "Non disponible sur cet appareil",
+              style: TextStyle(
+                fontSize: 12,
+                color: isDark ? Colors.white60 : Colors.black54,
+              ),
+            ),
+            trailing: Switch.adaptive(
+              value: _biometricEnabled,
+              activeThumbColor: const Color(0xFF0D71EE),
+              onChanged: _biometricAvailable ? _toggleBiometric : null,
             ),
           ),
         ),
