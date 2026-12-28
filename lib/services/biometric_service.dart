@@ -1,6 +1,5 @@
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -19,10 +18,8 @@ class BiometricService {
     }
     try {
       final bool canAuthenticateWithBiometrics = await _auth.canCheckBiometrics;
-      final bool canAuthenticate =
-          canAuthenticateWithBiometrics || await _auth.isDeviceSupported();
-      return canAuthenticate;
-    } on PlatformException catch (_) {
+      return canAuthenticateWithBiometrics || await _auth.isDeviceSupported();
+    } catch (_) {
       return false;
     }
   }
@@ -45,28 +42,29 @@ class BiometricService {
     try {
       final bool didAuthenticate = await _auth.authenticate(
         localizedReason: localizedReason,
-        options: const AuthenticationOptions(
-          biometricOnly:
-              false, // Permet le repli sur le code PIN/schéma si la biométrie n'est pas configurée
-          stickyAuth: true,
-          useErrorDialogs: true,
-        ),
+        biometricOnly: false, // Permet le repli sur le code PIN/schéma
+        persistAcrossBackgrounding: true,
       );
       return didAuthenticate ? null : "Authentification annulée ou échouée.";
-    } on PlatformException catch (e) {
+    } on LocalAuthException catch (e) {
       switch (e.code) {
-        case 'NotEnrolled':
-          return "Aucune empreinte, visage ou code PIN enregistré sur cet appareil. Veuillez configurer le verrouillage dans les paramètres de votre téléphone.";
-        case 'NotAvailable':
+        case LocalAuthExceptionCode.userCanceled:
+        case LocalAuthExceptionCode.systemCanceled:
+        case LocalAuthExceptionCode.timeout:
+          return "Authentification annulée ou échouée.";
+        case LocalAuthExceptionCode.noBiometricsEnrolled:
+          return "Aucune empreinte ou visage enregistré sur cet appareil. Veuillez configurer le verrouillage dans les paramètres de votre téléphone.";
+        case LocalAuthExceptionCode.noBiometricHardware:
+        case LocalAuthExceptionCode.biometricHardwareTemporarilyUnavailable:
           return "La biométrie n'est pas disponible sur cet appareil.";
-        case 'PasscodeNotSet':
+        case LocalAuthExceptionCode.noCredentialsSet:
           return "Aucun code PIN / verrouillage d'écran configuré sur l'appareil.";
-        case 'LockedOut':
+        case LocalAuthExceptionCode.temporaryLockout:
           return "Trop de tentatives échouées. Réessayez plus tard.";
-        case 'PermanentlyLockedOut':
+        case LocalAuthExceptionCode.biometricLockout:
           return "Biométrie verrouillée. Déverrouillez l'appareil avec votre code PIN.";
         default:
-          return "Erreur d'authentification (${e.message ?? e.code})";
+          return "Erreur d'authentification (${e.description ?? e.code.name})";
       }
     }
   }
@@ -74,7 +72,7 @@ class BiometricService {
   /// Méthode de compatibilité simple
   Future<bool> authenticate({required String localizedReason}) async {
     final result =
-        await authenticateWithDetailedResult(localizedReason: localizedReason);
+    await authenticateWithDetailedResult(localizedReason: localizedReason);
     return result == null;
   }
 }
