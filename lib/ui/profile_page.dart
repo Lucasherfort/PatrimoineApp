@@ -77,13 +77,13 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Future<void> _toggleBiometric(bool value) async {
     if (value) {
-      final authenticated = await BiometricService().authenticate(
+      final errorMsg = await BiometricService().authenticateWithDetailedResult(
         localizedReason: 'Veuillez vous authentifier pour activer la sécurité biométrique',
       );
-      if (!authenticated) {
+      if (errorMsg != null) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Authentification biométrique échouée")),
+            SnackBar(content: Text(errorMsg), backgroundColor: Colors.red),
           );
         }
         return;

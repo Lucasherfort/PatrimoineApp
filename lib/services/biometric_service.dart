@@ -34,19 +34,39 @@ class BiometricService {
     await prefs.setBool(_keyBiometricEnabled, enabled);
   }
 
-  /// Déclenche l'authentification biométrique
-  Future<bool> authenticate({required String localizedReason}) async {
+  /// Déclenche l'authentification biométrique et retourne un message d'erreur explicite en cas d'échec
+  Future<String?> authenticateWithDetailedResult({required String localizedReason}) async {
     try {
-      return await _auth.authenticate(
+      final bool didAuthenticate = await _auth.authenticate(
         localizedReason: localizedReason,
         options: const AuthenticationOptions(
-          biometricOnly: true,
+          biometricOnly: false, // Permet le repli sur le code PIN/schéma si la biométrie n'est pas configurée
           stickyAuth: true,
           useErrorDialogs: true,
         ),
       );
-    } on PlatformException catch (_) {
-      return false;
+      return didAuthenticate ? null : "Authentification annulée ou échouée.";
+    } on PlatformException catch (e) {
+      switch (e.code) {
+        case 'NotEnrolled':
+          return "Aucune empreinte, visage ou code PIN enregistré sur cet appareil. Veuillez configurer le verrouillage dans les paramètres de votre téléphone.";
+        case 'NotAvailable':
+          return "La biométrie n'est pas disponible sur cet appareil.";
+        case 'PasscodeNotSet':
+          return "Aucun code PIN / verrouillage d'écran configuré sur l'appareil.";
+        case 'LockedOut':
+          return "Trop de tentatives échouées. Réessayez plus tard.";
+        case 'PermanentlyLockedOut':
+          return "Biométrie verrouillée. Déverrouillez l'appareil avec votre code PIN.";
+        default:
+          return "Erreur d'authentification (${e.message ?? e.code})";
+      }
     }
+  }
+
+  /// Méthode de compatibilité simple
+  Future<bool> authenticate({required String localizedReason}) async {
+    final result = await authenticateWithDetailedResult(localizedReason: localizedReason);
+    return result == null;
   }
 }
