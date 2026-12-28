@@ -192,13 +192,13 @@ class AuthGate extends StatefulWidget {
 
 class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   bool _isLoading = true;
-  bool _biometricAuthenticated = false;
+  bool _biometricPassed = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _checkStartup();
+    _initializeAuth();
   }
 
   @override
@@ -210,11 +210,11 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _checkResume();
+      _checkResumeBiometric();
     }
   }
 
-  Future<void> _checkStartup() async {
+  Future<void> _initializeAuth() async {
     final biometricEnabled = await BiometricService().isEnabled();
     if (biometricEnabled) {
       final success = await BiometricService().authenticate(
@@ -222,21 +222,24 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
       );
       if (mounted) {
         setState(() {
-          _biometricAuthenticated = success;
+          _biometricPassed = success;
           _isLoading = false;
         });
       }
     } else {
+      try {
+        await Supabase.instance.client.auth.signOut();
+      } catch (_) {}
       if (mounted) {
         setState(() {
-          _biometricAuthenticated = false;
+          _biometricPassed = false;
           _isLoading = false;
         });
       }
     }
   }
 
-  Future<void> _checkResume() async {
+  Future<void> _checkResumeBiometric() async {
     final biometricEnabled = await BiometricService().isEnabled();
     if (biometricEnabled) {
       final success = await BiometricService().authenticate(
@@ -244,7 +247,7 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
       );
       if (mounted) {
         setState(() {
-          _biometricAuthenticated = success;
+          _biometricPassed = success;
         });
       }
     }
@@ -260,15 +263,32 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
       );
     }
 
-    // Si la biométrie est activée et a réussi, on autorise l'accès si la session existe
-    if (_biometricAuthenticated) {
+    if (_biometricPassed) {
       final session = Supabase.instance.client.auth.currentSession;
       if (session != null) {
         return const MainNavigation();
       }
     }
 
-    // Sinon (biométrie désactivée, ou échec/annulation, ou pas de session), on affiche toujours la page de connexion (LoginPage)
-    return const LoginPage();
+    return StreamBuilder<AuthState>(
+      stream: Supabase.instance.client.auth.onAuthStateChange,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(color: Color(0xFF3B82F6)),
+            ),
+          );
+        }
+
+        final session = Supabase.instance.client.auth.currentSession;
+
+        if (session != null) {
+          return const MainNavigation();
+        } else {
+          return const LoginPage();
+        }
+      },
+    );
   }
 }
