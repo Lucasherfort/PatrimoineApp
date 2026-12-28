@@ -76,19 +76,6 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _toggleBiometric(bool value) async {
-    if (value) {
-      final errorMsg = await BiometricService().authenticateWithDetailedResult(
-        localizedReason: 'Veuillez vous authentifier pour activer la sécurité biométrique',
-      );
-      if (errorMsg != null) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(errorMsg), backgroundColor: Colors.red),
-          );
-        }
-        return;
-      }
-    }
     await BiometricService().setEnabled(value);
     setState(() => _biometricEnabled = value);
   }

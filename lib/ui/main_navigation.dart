@@ -28,6 +28,9 @@ class _MainNavigationState extends State<MainNavigation>
 
   final GlobalKey<HomePageState> _homeKey = GlobalKey<HomePageState>();
 
+  bool _isAuthenticating = false;
+  bool _hasAuthenticated = false;
+
   @override
   void initState() {
     super.initState();
@@ -46,15 +49,27 @@ class _MainNavigationState extends State<MainNavigation>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _checkBiometricAuth();
+    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+      _hasAuthenticated = false;
     }
   }
 
   Future<void> _checkBiometricAuth() async {
+    if (_isAuthenticating || _hasAuthenticated) return;
+
     final isEnabled = await BiometricService().isEnabled();
-    if (isEnabled) {
-      await BiometricService().authenticate(
+    if (!isEnabled) return;
+
+    _isAuthenticating = true;
+    try {
+      final success = await BiometricService().authenticate(
         localizedReason: 'Déverrouillez pour accéder à votre patrimoine',
       );
+      if (success) {
+        _hasAuthenticated = true;
+      }
+    } finally {
+      _isAuthenticating = false;
     }
   }
 
