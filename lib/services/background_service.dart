@@ -1,9 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'patrimoine_service.dart';
-import 'notification_service.dart';
-import 'settings_service.dart';
+import 'investment_service.dart';
 import 'package:intl/intl.dart';
 import 'dart:io';
 
@@ -11,13 +9,7 @@ import 'dart:io';
 void callbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
     try {
-      // 1. Vérification si les notifications sont activées
-      // On le fait avant tout le reste pour économiser de la batterie
-      final settings = SettingsService();
-      final isEnabled = await settings.areNotificationsEnabled();
-      if (!isEnabled) return true;
-
-      // 2. Initialisation Supabase (si pas déjà fait)
+      // Initialisation Supabase (si pas déjà fait)
       try {
         await Supabase.initialize(
           url: 'https://hkwrmzubtmdoolleqnyt.supabase.co',
@@ -31,51 +23,37 @@ void callbackDispatcher() {
       final user = Supabase.instance.client.auth.currentUser;
       if (user == null) return true;
 
-      final service = PatrimoineService();
-      final currentInvestments = await service.getInvestmentsValue();
-      final historicalData = await service.getLatestHistoricalInvestment();
+      // Enregistrement automatique du snapshot du jour dans investment_account_history
+      final investmentService = InvestmentService();
+      final accounts = await investmentService.getUserInvestmentAccounts();
+      final todayStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
-      if (historicalData != null) {
-        final previousValue = historicalData['value'] as double;
-        final diff = currentInvestments - previousValue;
+      for (final account in accounts) {
+        final positions =
+            await investmentService.getInvestmentPositions(account.id);
+        final positionsValue =
+            positions.fold(0.0, (sum, p) => sum + p.totalValue);
+        final totalValue = account.cashBalance + positionsValue;
 
-        // On ne notifie que si variation significative (> 0.01€)
-        if (diff.abs() > 0.01) {
-          final percentage =
-              previousValue > 0 ? (diff / previousValue) * 100 : 0.0;
-
-          final formatter = NumberFormat.currency(
-            locale: 'fr_FR',
-            symbol: '€',
-            decimalDigits: 2,
-          );
-
-          final String diffStr =
-              "${diff >= 0 ? '+' : ''}${formatter.format(diff)}";
-          final String percStr =
-              "${percentage >= 0 ? '+' : ''}${percentage.toStringAsFixed(2)}%";
-          final String emoji = diff >= 0 ? "🚀" : "📉";
-
-          final now = DateTime.now();
-          final dateStr = DateFormat('dd/MM').format(now);
-
-          await NotificationService().showNotification(
-            title: "Marchés • $dateStr $emoji",
-            body:
-                "Aujourd'hui, votre portefeuille affiche une variation de $diffStr ($percStr).",
-          );
+        try {
+          await Supabase.instance.client
+              .from('investment_account_history')
+              .upsert({
+            'user_investment_account_id': account.id,
+            'snapshot_date': todayStr,
+            'cash_balance': account.cashBalance,
+            'positions_value': positionsValue,
+            'total_value': totalValue,
+            'total_contribution': account.cumulativeDeposits,
+          }, onConflict: 'user_investment_account_id, snapshot_date');
+        } catch (err) {
+          debugPrint(
+              'Erreur upsert investment_account_history background: $err');
         }
       }
 
-      // 4. On enregistre la valeur d'aujourd'hui pour demain
-      await Supabase.instance.client.from('wealth_history').insert({
-        'user_id': user.id,
-        'total_investments': currentInvestments,
-      });
-
       return true;
     } catch (e) {
-      // On retourne true pour éviter le spam de retries en cas d'erreur
       return true;
     }
   });
@@ -95,10 +73,8 @@ class BackgroundService {
 
   Future<void> registerDailyTask() async {
     if (!_isSupported) return;
-    // On annule d'abord toute tâche existante pour éviter les doublons
     await Workmanager().cancelByUniqueName("daily-wealth-check");
 
-    // On programme une tâche périodique
     await Workmanager().registerPeriodicTask(
       "daily-wealth-check",
       "daily-wealth-check-task",
@@ -116,7 +92,6 @@ class BackgroundService {
 
   Duration _calculateInitialDelay() {
     final now = DateTime.now();
-    // On vise 19h00
     var target = DateTime(now.year, now.month, now.day, 19, 0);
 
     if (target.isBefore(now)) {

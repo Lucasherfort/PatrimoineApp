@@ -402,39 +402,44 @@ class _PatrimoineHeaderState extends State<PatrimoineHeader> {
 
               // --- BOTTOM: DUAL INDICATORS ---
               if (showGains ||
-                  (widget.hasInvestments &&
-                      widget.portfolioValue > 0 &&
-                      widget.historicalInvestmentValue != null &&
-                      widget.historicalInvestmentValue! > 0))
+                  (widget.hasInvestments && widget.portfolioValue > 0))
                 Row(
                   children: [
                     // Variation Jour Badge
-                    if (widget.hasInvestments &&
-                        widget.portfolioValue > 0 &&
-                        widget.historicalInvestmentValue != null &&
-                        widget.historicalInvestmentValue! > 0)
+                    if (widget.hasInvestments && widget.portfolioValue > 0)
                       Expanded(
-                        child: _buildPremiumBadge(
-                          context,
-                          label: "Marchés",
-                          subtitle: widget.historicalInvestmentDate != null
-                              ? "${widget.historicalInvestmentDate!.substring(8, 10)}/${widget.historicalInvestmentDate!.substring(5, 7)}"
-                              : null,
-                          diff: widget.portfolioValue -
-                              widget.historicalInvestmentValue!,
-                          percentage: ((widget.portfolioValue -
-                                      widget.historicalInvestmentValue!) /
-                                  widget.historicalInvestmentValue!) *
-                              100,
-                          icon: Icons.bolt_rounded,
-                        ),
+                        child: () {
+                          final double? histVal =
+                              (widget.historicalInvestmentValue != null &&
+                                      widget.historicalInvestmentValue! > 0)
+                                  ? widget.historicalInvestmentValue
+                                  : null;
+                          final double diff = histVal != null
+                              ? widget.portfolioValue - histVal
+                              : 0.0;
+                          final double percentage =
+                              (histVal != null && histVal > 0)
+                                  ? (diff / histVal) * 100
+                                  : 0.0;
+
+                          return _buildPremiumBadge(
+                            context,
+                            label: "Marchés",
+                            subtitle: widget.historicalInvestmentDate != null &&
+                                    widget.historicalInvestmentDate!.length >=
+                                        10
+                                ? "${widget.historicalInvestmentDate!.substring(8, 10)}/${widget.historicalInvestmentDate!.substring(5, 7)}"
+                                : null,
+                            diff: diff,
+                            percentage: percentage,
+                            icon: Icons.bolt_rounded,
+                          );
+                        }(),
                       ),
 
                     if (showGains &&
                         widget.hasInvestments &&
-                        widget.portfolioValue > 0 &&
-                        widget.historicalInvestmentValue != null &&
-                        widget.historicalInvestmentValue! > 0)
+                        widget.portfolioValue > 0)
                       const SizedBox(width: 12),
 
                     // Gains Totaux Badge

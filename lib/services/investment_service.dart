@@ -10,8 +10,10 @@ import '../bdd/storage_buckets.dart';
 import '../bdd/user_investment_account_table.dart';
 import '../bdd/user_investment_position_table.dart';
 import '../bdd/application_fiscality_table.dart';
+import '../bdd/investment_account_history_table.dart';
 import '../models/investment_position.dart';
 import '../models/investments/application_fiscality.dart';
+import '../models/investments/investment_account_history_point.dart';
 import '../models/investments/user_investment_account_view.dart';
 import '../models/investments/estimated_gains_result.dart';
 import '../models/user_investment_account.dart';
@@ -149,18 +151,18 @@ class InvestmentService {
           .select(_selectAccountsWithPrices)
           .eq(UserInvestmentAccountTable.userId, user.id);
 
-      final List<UserInvestmentAccountView> accounts = [];
+      final List<Map<String, dynamic>> items =
+          List<Map<String, dynamic>>.from(response);
 
-      for (var item in response) {
-        final view = _mapToAccountView(item);
-
-        // La colonne 'amount' en base est souvent vide ou pas à jour.
-        // On recalcule la valorisation réelle (Positions + Espèces).
-        final positionsValue = await getPositionsValueForAccount(view.id);
-        view.amount = view.cashBalance + positionsValue;
-
-        accounts.add(view);
-      }
+      // On parallélise le calcul des positions pour éviter les requêtes séquentielles (N+1)
+      final accounts = await Future.wait(
+        items.map((item) async {
+          final view = _mapToAccountView(item);
+          final positionsValue = await getPositionsValueForAccount(view.id);
+          view.amount = view.cashBalance + positionsValue;
+          return view;
+        }),
+      );
 
       return accounts;
     } catch (e) {
@@ -181,6 +183,30 @@ class InvestmentService {
     return response
         .map<UserInvestmentAccount>((e) => UserInvestmentAccount.fromMap(e))
         .toList();
+  }
+
+  Future<List<InvestmentAccountHistoryPoint>> getInvestmentAccountHistory(
+    int userInvestmentAccountId,
+  ) async {
+    try {
+      final response = await _supabase
+          .from(InvestmentAccountHistoryTable.tableName)
+          .select()
+          .eq(
+            InvestmentAccountHistoryTable.userInvestmentAccountId,
+            userInvestmentAccountId,
+          )
+          .order(InvestmentAccountHistoryTable.snapshotDate, ascending: true);
+
+      return response
+          .map<InvestmentAccountHistoryPoint>(
+            (e) => InvestmentAccountHistoryPoint.fromMap(e),
+          )
+          .toList();
+    } catch (e) {
+      debugPrint('Erreur getInvestmentAccountHistory: $e');
+      return [];
+    }
   }
 
   Future<List<UserInvestmentAccountView>>
@@ -441,14 +467,6 @@ class InvestmentService {
         .from(UserInvestmentAccountTable.tableName)
         .delete()
         .eq(UserInvestmentAccountTable.id, accountId);
-
-    final remaining = await getUserInvestmentAccounts();
-    if (remaining.isEmpty) {
-      final user = _supabase.auth.currentUser;
-      if (user != null) {
-        await _supabase.from('wealth_history').delete().eq('user_id', user.id);
-      }
-    }
   }
 
   // ─── Helpers privés ──────────────────────────────────────────────────────────

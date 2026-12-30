@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
 import 'package:patrimoine360/services/savings_account_service.dart';
 import 'package:patrimoine360/services/real_estate_service.dart'; // 👈 Ajouté
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -308,27 +310,51 @@ class PatrimoineService {
 
   // ─── Historique ───────────────────────────────────────────────────────────
 
-  /// Récupère la dernière valeur enregistrée des investissements (clôture la plus récente)
+  /// Récupère la dernière valeur enregistrée des investissements (clôture la plus récente avant aujourd'hui)
   Future<Map<String, dynamic>?> getLatestHistoricalInvestment() async {
-    final userId = _requireUserId();
+    _requireUserId();
 
     final hasInvestments = await hasInvestmentAccounts();
     if (!hasInvestments) return null;
 
-    final response = await _supabase
-        .from('wealth_history')
-        .select('total_investments, recorded_at')
-        .eq('user_id', userId)
-        .order('recorded_at', ascending: false)
-        .limit(1)
-        .maybeSingle();
+    try {
+      final accounts = await _investmentService.getUserInvestmentAccounts();
+      if (accounts.isEmpty) return null;
+      final accountIds = accounts.map((a) => a.id).toList();
 
-    if (response == null) return null;
+      final todayStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
-    return {
-      'value': (response['total_investments'] as num).toDouble(),
-      'date': response['recorded_at'] as String,
-    };
+      final response = await _supabase
+          .from('investment_account_history')
+          .select('snapshot_date, total_value')
+          .inFilter('user_investment_account_id', accountIds)
+          .lt('snapshot_date', todayStr)
+          .order('snapshot_date', ascending: false)
+          .limit(50);
+
+      final listResponse = response as List;
+      if (listResponse.isEmpty) return null;
+
+      final Map<String, double> totalsByDate = {};
+      for (var row in listResponse) {
+        final dateStr = row['snapshot_date'] as String;
+        final val = (row['total_value'] as num?)?.toDouble() ?? 0.0;
+        totalsByDate[dateStr] = (totalsByDate[dateStr] ?? 0.0) + val;
+      }
+
+      if (totalsByDate.isEmpty) return null;
+
+      final sortedDates = totalsByDate.keys.toList()..sort();
+      final latestDate = sortedDates.last;
+
+      return {
+        'value': totalsByDate[latestDate]!,
+        'date': latestDate,
+      };
+    } catch (e) {
+      debugPrint('Erreur getLatestHistoricalInvestment: $e');
+      return null;
+    }
   }
 
   /// Calcule l'effort d'épargne/investissement mensuel moyen estimé

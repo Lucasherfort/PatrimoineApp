@@ -72,7 +72,7 @@ class BiometricService {
   /// Méthode de compatibilité simple
   Future<bool> authenticate({required String localizedReason}) async {
     final result =
-    await authenticateWithDetailedResult(localizedReason: localizedReason);
+        await authenticateWithDetailedResult(localizedReason: localizedReason);
     return result == null;
   }
 }

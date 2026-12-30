@@ -137,6 +137,8 @@ class SavingsAccountCard extends StatelessWidget {
     return CachedNetworkImage(
       imageUrl: account.logoUrl,
       fit: BoxFit.contain,
+      memCacheWidth: 150,
+      memCacheHeight: 150,
       placeholder: (context, url) => Center(
         child: SizedBox(
           width: 18,

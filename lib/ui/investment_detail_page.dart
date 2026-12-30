@@ -8,6 +8,7 @@ import '../services/theme_manager.dart';
 import '../widgets/Investment/investment_position_list.dart';
 import '../widgets/Investment/investment_summary_header.dart';
 import '../widgets/Investment/investment_projection_tab.dart';
+import '../widgets/Investment/investment_performance_tab.dart';
 import '../widgets/position/add_position_dialog.dart';
 
 class InvestmentDetailPage extends StatefulWidget {
@@ -46,7 +47,7 @@ class _InvestmentDetailPageState extends State<InvestmentDetailPage> {
       widget.accountName.toUpperCase().contains('ASSURANCE VIE') ||
       widget.accountName.toUpperCase().contains('AV');
 
-  bool get _showTabs => _isPEA || _isAV;
+  bool get _showTabs => true;
 
   @override
   void initState() {
@@ -182,7 +183,8 @@ class _InvestmentDetailPageState extends State<InvestmentDetailPage> {
                         index: _currentIndex,
                         children: [
                           _buildAccountMainTab(),
-                          _buildCompoundInterestTab(),
+                          _buildPerformanceTab(),
+                          if (_isPEA || _isAV) _buildCompoundInterestTab(),
                         ],
                       );
                     },
@@ -215,6 +217,12 @@ class _InvestmentDetailPageState extends State<InvestmentDetailPage> {
     );
   }
 
+  Widget _buildPerformanceTab() {
+    return InvestmentPerformanceTab(
+      userInvestmentAccountId: widget.userInvestmentAccountId,
+    );
+  }
+
   Widget _buildCompoundInterestTab() {
     if (accountView == null) return const SizedBox();
 
@@ -243,6 +251,7 @@ class _InvestmentDetailPageState extends State<InvestmentDetailPage> {
   Widget _buildBottomNavBar(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final hasThreeTabs = _isPEA || _isAV;
 
     return Container(
       decoration: BoxDecoration(
@@ -260,15 +269,20 @@ class _InvestmentDetailPageState extends State<InvestmentDetailPage> {
         selectedItemColor: colorBlueMain,
         unselectedItemColor: isDark ? Colors.white38 : Colors.black38,
         elevation: 0,
-        items: const [
-          BottomNavigationBarItem(
+        items: [
+          const BottomNavigationBarItem(
             icon: Icon(Icons.business_center),
             label: 'Compte',
           ),
-          BottomNavigationBarItem(
+          const BottomNavigationBarItem(
             icon: Icon(Icons.show_chart_rounded),
-            label: 'Projections',
+            label: 'Performance',
           ),
+          if (hasThreeTabs)
+            const BottomNavigationBarItem(
+              icon: Icon(Icons.trending_up),
+              label: 'Projections',
+            ),
         ],
       ),
     );

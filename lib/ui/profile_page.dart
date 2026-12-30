@@ -5,8 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:patrimoine360/services/settings_service.dart';
 import 'package:patrimoine360/services/theme_manager.dart';
 import 'package:patrimoine360/services/financial_profile_manager.dart';
-import 'package:patrimoine360/services/notification_service.dart';
-import 'package:patrimoine360/services/background_service.dart';
 import 'package:patrimoine360/services/biometric_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n/app_localizations.dart';
@@ -23,7 +21,6 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
   late TextEditingController _salaryController;
   late TextEditingController _investmentController;
-  bool _notificationsEnabled = false;
   bool _biometricEnabled = false;
   bool _biometricAvailable = false;
 
@@ -45,36 +42,14 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _loadSettings() async {
-    final enabled = await SettingsService().areNotificationsEnabled();
     final biometricAvailable = await BiometricService().isAvailable();
     final biometricEnabled = await BiometricService().isEnabled();
     if (mounted) {
       setState(() {
-        _notificationsEnabled = enabled;
         _biometricAvailable = biometricAvailable;
         _biometricEnabled = biometricEnabled;
       });
     }
-  }
-
-  Future<void> _toggleNotifications(bool value) async {
-    if (value) {
-      final granted = await NotificationService().requestPermissions();
-      if (!granted) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Permission de notification refusée")),
-          );
-        }
-        return;
-      }
-      await BackgroundService().registerDailyTask();
-    } else {
-      await BackgroundService().cancelDailyTask();
-    }
-
-    await SettingsService().setNotificationsEnabled(value);
-    setState(() => _notificationsEnabled = value);
   }
 
   Future<void> _toggleBiometric(bool value) async {
@@ -185,11 +160,6 @@ class _ProfilePageState extends State<ProfilePage> {
 
                   // --- SECTION APPARENCE ---
                   _buildAppearanceSection(context),
-
-                  const SizedBox(height: 24),
-
-                  // --- SECTION NOTIFICATIONS ---
-                  _buildNotificationSection(context),
 
                   const SizedBox(height: 24),
 
@@ -438,66 +408,6 @@ class _ProfilePageState extends State<ProfilePage> {
                 ],
               );
             },
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildNotificationSection(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final l10n = AppLocalizations.of(context)!;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.notifications,
-          style: TextStyle(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.4)
-                : Colors.black.withValues(alpha: 0.4),
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.2,
-          ),
-        ),
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          decoration: BoxDecoration(
-            color: theme.cardColor,
-            borderRadius: BorderRadius.circular(20),
-            border: isDark
-                ? null
-                : Border.all(color: Colors.black.withValues(alpha: 0.05)),
-          ),
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.05)
-                    : Colors.black.withValues(alpha: 0.03),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                Icons.notifications_active_outlined,
-                color: isDark ? Colors.white70 : Colors.black54,
-                size: 20,
-              ),
-            ),
-            title: Text(
-              l10n.dailySummary,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-            ),
-            trailing: Switch.adaptive(
-              value: _notificationsEnabled,
-              activeThumbColor: const Color(0xFF0D71EE),
-              onChanged: _toggleNotifications,
-            ),
           ),
         ),
       ],
