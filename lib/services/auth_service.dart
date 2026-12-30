@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'biometric_service.dart';
 
 class AuthService {
   final SupabaseClient _supabase = Supabase.instance.client;
@@ -30,6 +31,9 @@ class AuthService {
   /// 🚪 Déconnexion
   Future<void> signOut() async {
     await _supabase.auth.signOut();
+    try {
+      await BiometricService().setEnabled(false);
+    } catch (_) {}
   }
 
   /// 🔑 Mot de passe oublié

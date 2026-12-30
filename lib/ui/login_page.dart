@@ -29,14 +29,17 @@ class _LoginPageState extends State<LoginPage> {
     await Future.delayed(const Duration(milliseconds: 350));
     if (!mounted) return;
 
+    final session = Supabase.instance.client.auth.currentSession;
+    if (session == null) return;
+
     final biometricEnabled = await BiometricService().isEnabled();
     if (biometricEnabled) {
       final success = await BiometricService().authenticate(
         localizedReason: 'Déverrouillez pour accéder à votre patrimoine',
       );
       if (success && mounted) {
-        final session = Supabase.instance.client.auth.currentSession;
-        if (session != null) {
+        final activeSession = Supabase.instance.client.auth.currentSession;
+        if (activeSession != null) {
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (_) => const MainNavigation()),
           );
