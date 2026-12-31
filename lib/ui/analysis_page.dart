@@ -172,20 +172,38 @@ class _AnalysisPageState extends State<AnalysisPage> {
                 ),
                 const SizedBox(height: 16),
 
-                // Panneau d'en-tête proéminent (Gains mensuels & Fonds total)
+                // Panneau d'en-tête proéminent (Gains mensuels & Fonds total) modernisé
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(22),
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.03)
-                        : Colors.white,
-                    borderRadius: BorderRadius.circular(22),
+                    gradient: LinearGradient(
+                      colors: isDark
+                          ? [
+                              const Color(0xFF0D71EE).withValues(alpha: 0.2),
+                              const Color(0xFF7C3AED).withValues(alpha: 0.15),
+                            ]
+                          : [
+                              const Color(0xFF0D71EE).withValues(alpha: 0.08),
+                              const Color(0xFF67C6F2).withValues(alpha: 0.05),
+                            ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(24),
                     border: Border.all(
                       color: isDark
-                          ? Colors.white.withValues(alpha: 0.06)
-                          : Colors.black.withValues(alpha: 0.04),
+                          ? const Color(0xFF0D71EE).withValues(alpha: 0.3)
+                          : const Color(0xFF0D71EE).withValues(alpha: 0.2),
                     ),
+                    boxShadow: [
+                      if (!isDark)
+                        BoxShadow(
+                          color: colorBlue.withValues(alpha: 0.08),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        ),
+                    ],
                   ),
                   child: Row(
                     children: [
@@ -193,20 +211,39 @@ class _AnalysisPageState extends State<AnalysisPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              "GAINS MENSUELS ESTIMÉS",
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: isDark ? Colors.white38 : Colors.black38,
-                                letterSpacing: 0.8,
-                              ),
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: BoxDecoration(
+                                    color: colorBlue.withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: const Icon(
+                                    Icons.trending_up_rounded,
+                                    size: 14,
+                                    color: colorBlue,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  "GAINS MENSUELS",
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    color: isDark
+                                        ? Colors.white70
+                                        : Colors.black54,
+                                    letterSpacing: 0.8,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 12),
                             Text(
                               _formatAmount(_passiveGains),
                               style: const TextStyle(
-                                fontSize: 20,
+                                fontSize: 22,
                                 fontWeight: FontWeight.w900,
                                 color: colorBlue,
                               ),
@@ -216,28 +253,49 @@ class _AnalysisPageState extends State<AnalysisPage> {
                       ),
                       Container(
                         width: 1,
-                        height: 35,
-                        color: isDark ? Colors.white12 : Colors.black12,
+                        height: 45,
+                        color: isDark
+                            ? Colors.white12
+                            : Colors.black.withValues(alpha: 0.08),
                       ),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: 20),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              "TOTAL FONDS DE SÉCURITÉ",
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: isDark ? Colors.white38 : Colors.black38,
-                                letterSpacing: 0.8,
-                              ),
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: BoxDecoration(
+                                    color: Colors.teal.withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: const Icon(
+                                    Icons.shield_outlined,
+                                    size: 14,
+                                    color: Colors.teal,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  "SÉCURITÉ",
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    color: isDark
+                                        ? Colors.white70
+                                        : Colors.black54,
+                                    letterSpacing: 0.8,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 12),
                             Text(
                               _formatAmount(totalEmergencyFund),
                               style: TextStyle(
-                                fontSize: 20,
+                                fontSize: 22,
                                 fontWeight: FontWeight.w900,
                                 color: isDark
                                     ? Colors.white
