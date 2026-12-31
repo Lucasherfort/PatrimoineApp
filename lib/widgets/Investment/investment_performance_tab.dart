@@ -93,68 +93,11 @@ class _InvestmentPerformanceTabState extends State<InvestmentPerformanceTab> {
       );
     }
 
-    final latest = historyPoints.last;
-    final totalGain = latest.totalValue - latest.totalContribution;
-    final roi = latest.totalContribution > 0
-        ? (totalGain / latest.totalContribution) * 100
-        : 0.0;
-
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // KPI Summary Cards
-          Row(
-            children: [
-              Expanded(
-                child: _buildKpiCard(
-                  context,
-                  title: "VALEUR TOTALE",
-                  value: _currency.format(latest.totalValue),
-                  color: const Color(0xFF0D71EE),
-                  icon: Icons.account_balance_wallet,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildKpiCard(
-                  context,
-                  title: "VERSEMENTS",
-                  value: _currency.format(latest.totalContribution),
-                  color: Colors.purple,
-                  icon: Icons.savings_outlined,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _buildKpiCard(
-                  context,
-                  title: "PLUS-VALUE LATENTE",
-                  value: _currency.format(totalGain),
-                  color: totalGain >= 0 ? Colors.green : Colors.red,
-                  icon: Icons.trending_up,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildKpiCard(
-                  context,
-                  title: "RENTABILITÉ",
-                  value: "${roi >= 0 ? '+' : ''}${roi.toStringAsFixed(2)}%",
-                  color: roi >= 0 ? Colors.green : Colors.red,
-                  icon: Icons.percent,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-
-          // Chart Section
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -179,16 +122,8 @@ class _InvestmentPerformanceTabState extends State<InvestmentPerformanceTab> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    Text(
-                      "Évolution",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : Colors.black87,
-                      ),
-                    ),
                     Row(
                       children: [
                         _buildLegendItem("Valeur", const Color(0xFF0D71EE)),
@@ -200,65 +135,10 @@ class _InvestmentPerformanceTabState extends State<InvestmentPerformanceTab> {
                 ),
                 const SizedBox(height: 24),
                 SizedBox(
-                  height: 260,
+                  height: 320,
                   child: LineChart(_buildChartData(isDark)),
                 ),
               ],
-            ),
-          ),
-          const SizedBox(height: 100),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildKpiCard(
-    BuildContext context, {
-    required String title,
-    required String value,
-    required Color color,
-    required IconData icon,
-  }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.black.withValues(alpha: 0.05),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 16, color: color),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white54 : Colors.black54,
-                    letterSpacing: 0.5,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : Colors.black87,
             ),
           ),
         ],
@@ -312,8 +192,7 @@ class _InvestmentPerformanceTabState extends State<InvestmentPerformanceTab> {
               final index = spot.spotIndex;
               if (index < 0 || index >= historyPoints.length) return null;
               final point = historyPoints[index];
-              final dateStr =
-                  DateFormat('dd/MM/yyyy').format(point.snapshotDate);
+              final dateStr = DateFormat('dd/MM/yyyy').format(point.snapshotDate);
               final isValue = spot.barIndex == 0;
               return LineTooltipItem(
                 "$dateStr\n",
@@ -349,8 +228,7 @@ class _InvestmentPerformanceTabState extends State<InvestmentPerformanceTab> {
         ),
       ),
       titlesData: FlTitlesData(
-        rightTitles:
-            const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
         topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
         bottomTitles: AxisTitles(
           sideTitles: SideTitles(

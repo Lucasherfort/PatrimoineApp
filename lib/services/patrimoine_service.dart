@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:intl/intl.dart';
 import 'package:patrimoine360/services/savings_account_service.dart';
 import 'package:patrimoine360/services/real_estate_service.dart'; // 👈 Ajouté
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -310,7 +309,7 @@ class PatrimoineService {
 
   // ─── Historique ───────────────────────────────────────────────────────────
 
-  /// Récupère la dernière valeur enregistrée des investissements (clôture la plus récente avant aujourd'hui)
+  /// Récupère la valeur totale des investissements de la veille
   Future<Map<String, dynamic>?> getLatestHistoricalInvestment() async {
     _requireUserId();
 
@@ -322,15 +321,12 @@ class PatrimoineService {
       if (accounts.isEmpty) return null;
       final accountIds = accounts.map((a) => a.id).toList();
 
-      final todayStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
-
       final response = await _supabase
           .from('investment_account_history')
           .select('snapshot_date, total_value')
           .inFilter('user_investment_account_id', accountIds)
-          .lt('snapshot_date', todayStr)
           .order('snapshot_date', ascending: false)
-          .limit(50);
+          .limit(100);
 
       final listResponse = response as List;
       if (listResponse.isEmpty) return null;
@@ -345,11 +341,17 @@ class PatrimoineService {
       if (totalsByDate.isEmpty) return null;
 
       final sortedDates = totalsByDate.keys.toList()..sort();
-      final latestDate = sortedDates.last;
+
+      String baselineDate;
+      if (sortedDates.length > 1) {
+        baselineDate = sortedDates[sortedDates.length - 2];
+      } else {
+        baselineDate = sortedDates.last;
+      }
 
       return {
-        'value': totalsByDate[latestDate]!,
-        'date': latestDate,
+        'value': totalsByDate[baselineDate]!,
+        'date': baselineDate,
       };
     } catch (e) {
       debugPrint('Erreur getLatestHistoricalInvestment: $e');
