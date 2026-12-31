@@ -192,7 +192,8 @@ class _InvestmentPerformanceTabState extends State<InvestmentPerformanceTab> {
               final index = spot.spotIndex;
               if (index < 0 || index >= historyPoints.length) return null;
               final point = historyPoints[index];
-              final dateStr = DateFormat('dd/MM/yyyy').format(point.snapshotDate);
+              final dateStr =
+                  DateFormat('dd/MM/yyyy').format(point.snapshotDate);
               final isValue = spot.barIndex == 0;
               return LineTooltipItem(
                 "$dateStr\n",
@@ -228,7 +229,8 @@ class _InvestmentPerformanceTabState extends State<InvestmentPerformanceTab> {
         ),
       ),
       titlesData: FlTitlesData(
-        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        rightTitles:
+            const AxisTitles(sideTitles: SideTitles(showTitles: false)),
         topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
         bottomTitles: AxisTitles(
           sideTitles: SideTitles(

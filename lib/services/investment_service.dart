@@ -256,17 +256,15 @@ class InvestmentService {
     int investmentCategoryId,
   ) async {
     try {
-      final response = await _supabase
-          .from(InvestmentSourceTable.tableName)
-          .select('''
+      final response =
+          await _supabase.from(InvestmentSourceTable.tableName).select('''
             ${InvestmentSourceTable.bankId},
             ${BanksTable.tableName} (
               ${BanksTable.id},
               ${BanksTable.name},
               ${BanksTable.icon}
             )
-          ''')
-          .eq(InvestmentSourceTable.investmentCategoryId, investmentCategoryId);
+          ''').eq(InvestmentSourceTable.investmentCategoryId, investmentCategoryId);
 
       final List<Bank> banks = [];
       final Set<int> seenBankIds = {};
@@ -533,13 +531,10 @@ class InvestmentService {
 
     final newSourceId = source['id'] as int;
 
-    await _supabase
-        .from(UserInvestmentAccountTable.tableName)
-        .update({
-          'investment_source_id': newSourceId,
-          UserInvestmentAccountTable.updatedAt: DateTime.now().toIso8601String(),
-        })
-        .eq(UserInvestmentAccountTable.id, userInvestmentAccountId);
+    await _supabase.from(UserInvestmentAccountTable.tableName).update({
+      'investment_source_id': newSourceId,
+      UserInvestmentAccountTable.updatedAt: DateTime.now().toIso8601String(),
+    }).eq(UserInvestmentAccountTable.id, userInvestmentAccountId);
   }
 
   // ─── Helpers privés ──────────────────────────────────────────────────────────

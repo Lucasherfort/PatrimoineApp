@@ -608,7 +608,8 @@ class _InvestmentSummaryHeaderState extends State<InvestmentSummaryHeader> {
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         "Banque rattachée",
@@ -628,7 +629,8 @@ class _InvestmentSummaryHeaderState extends State<InvestmentSummaryHeader> {
                                                 ?.name ??
                                             "Sélectionner une banque",
                                         style: TextStyle(
-                                          color: theme.textTheme.bodyLarge?.color,
+                                          color:
+                                              theme.textTheme.bodyLarge?.color,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
@@ -638,7 +640,8 @@ class _InvestmentSummaryHeaderState extends State<InvestmentSummaryHeader> {
                                 Icon(
                                   Icons.arrow_forward_ios_rounded,
                                   size: 14,
-                                  color: isDark ? Colors.white38 : Colors.black38,
+                                  color:
+                                      isDark ? Colors.white38 : Colors.black38,
                                 ),
                               ],
                             ),
@@ -793,7 +796,8 @@ class _InvestmentSummaryHeaderState extends State<InvestmentSummaryHeader> {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text('Erreur modification banque: $e'),
+                                  content:
+                                      Text('Erreur modification banque: $e'),
                                   backgroundColor: Colors.redAccent,
                                 ),
                               );
