@@ -382,8 +382,18 @@ class _InvestmentProjectionTabState extends State<InvestmentProjectionTab> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accentColor = const Color(0xFF0D71EE);
 
+    double maxY = 0.0;
+    for (var point in data) {
+      if (point.totalBalance > maxY) maxY = point.totalBalance;
+      if (point.savingsEffort > maxY) maxY = point.savingsEffort;
+    }
+    maxY = maxY > 0 ? maxY * 1.15 : 1000.0;
+    const double minY = 0.0;
+
     return LineChart(
       LineChartData(
+        minY: minY,
+        maxY: maxY,
         lineTouchData: LineTouchData(
           handleBuiltInTouches: true,
           touchTooltipData: LineTouchTooltipData(
@@ -461,8 +471,9 @@ class _InvestmentProjectionTabState extends State<InvestmentProjectionTab> {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 45,
+              interval: max(1.0, maxY / 5),
               getTitlesWidget: (val, meta) {
-                if (val == 0) return const SizedBox();
+                if (val < 0) return const SizedBox();
                 return Text(
                   val >= 1000000
                       ? "${(val / 1000000).toStringAsFixed(1)}M"
