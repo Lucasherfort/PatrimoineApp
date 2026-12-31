@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import '../../models/bank.dart';
 import '../../models/investment_position.dart';
 import '../../models/investments/user_investment_account_view.dart';
 import '../../services/investment_service.dart';
@@ -499,12 +501,39 @@ class _InvestmentSummaryHeaderState extends State<InvestmentSummaryHeader> {
 
     DateTime? selectedDate = widget.account.openedAt;
 
+    List<Bank> availableBanks = [];
+    int? selectedBankId;
+    bool isLoadingBanks = true;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => StatefulBuilder(
         builder: (context, setModalState) {
+          if (isLoadingBanks && availableBanks.isEmpty) {
+            InvestmentService()
+                .getEligibleBanksForInvestmentCategory(
+              widget.account.investmentCategoryId,
+            )
+                .then((banks) {
+              if (context.mounted) {
+                setModalState(() {
+                  availableBanks = banks;
+                  final match = banks
+                      .where(
+                        (b) =>
+                            b.name.toLowerCase() ==
+                            widget.account.bankName.toLowerCase(),
+                      )
+                      .firstOrNull;
+                  selectedBankId = match?.id ?? banks.firstOrNull?.id;
+                  isLoadingBanks = false;
+                });
+              }
+            });
+          }
+
           return Container(
             decoration: BoxDecoration(
               color: theme.cardColor,
@@ -539,6 +568,84 @@ class _InvestmentSummaryHeaderState extends State<InvestmentSummaryHeader> {
                   ),
                 ),
                 const SizedBox(height: 24),
+                // Sélecteur de banque (uniquement pour les comptes non Assurance-Vie comme le PEA)
+                if (!isAssuranceVie) ...[
+                  isLoadingBanks
+                      ? const Padding(
+                          padding: EdgeInsets.all(16.0),
+                          child: Center(child: CircularProgressIndicator()),
+                        )
+                      : InkWell(
+                          onTap: () {
+                            _showBankPicker(
+                              context,
+                              availableBanks,
+                              selectedBankId,
+                              (newId) {
+                                setModalState(() => selectedBankId = newId);
+                              },
+                            );
+                          },
+                          borderRadius: BorderRadius.circular(16),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 16,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.05)
+                                  : Colors.black.withValues(alpha: 0.03),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.account_balance_outlined,
+                                  color: colorBlueMain,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        "Banque rattachée",
+                                        style: TextStyle(
+                                          color: isDark
+                                              ? Colors.white38
+                                              : Colors.black45,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                      Text(
+                                        availableBanks
+                                                .where(
+                                                  (b) => b.id == selectedBankId,
+                                                )
+                                                .firstOrNull
+                                                ?.name ??
+                                            "Sélectionner une banque",
+                                        style: TextStyle(
+                                          color: theme.textTheme.bodyLarge?.color,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  size: 14,
+                                  color: isDark ? Colors.white38 : Colors.black38,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                  const SizedBox(height: 16),
+                ],
                 if (!isAssuranceVie)
                   _buildModernField(
                     context,
@@ -650,7 +757,7 @@ class _InvestmentSummaryHeaderState extends State<InvestmentSummaryHeader> {
                       ),
                       elevation: 0,
                     ),
-                    onPressed: () {
+                    onPressed: () async {
                       final cash = double.tryParse(
                         cashController.text.replaceAll(',', '.'),
                       );
@@ -664,7 +771,38 @@ class _InvestmentSummaryHeaderState extends State<InvestmentSummaryHeader> {
                           selectedDate,
                         );
                       }
-                      Navigator.pop(context);
+
+                      if (!isAssuranceVie && selectedBankId != null) {
+                        final currentBank = availableBanks
+                            .where(
+                              (b) =>
+                                  b.name.toLowerCase() ==
+                                  widget.account.bankName.toLowerCase(),
+                            )
+                            .firstOrNull;
+                        if (currentBank?.id != selectedBankId) {
+                          try {
+                            await InvestmentService()
+                                .updateInvestmentAccountBank(
+                              userInvestmentAccountId: widget.account.id,
+                              newBankId: selectedBankId!,
+                              investmentCategoryId:
+                                  widget.account.investmentCategoryId,
+                            );
+                          } catch (e) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Erreur modification banque: $e'),
+                                  backgroundColor: Colors.redAccent,
+                                ),
+                              );
+                            }
+                          }
+                        }
+                      }
+
+                      if (context.mounted) Navigator.pop(context);
                     },
                     child: const Text(
                       "SAUVEGARDER",
@@ -679,6 +817,106 @@ class _InvestmentSummaryHeaderState extends State<InvestmentSummaryHeader> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  void _showBankPicker(
+    BuildContext context,
+    List<Bank> banks,
+    int? currentBankId,
+    ValueSetter<int> onSelected,
+  ) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: BoxDecoration(
+          color: theme.cardColor,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.white24 : Colors.black12,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              "Sélectionner la banque",
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: theme.textTheme.titleLarge?.color,
+              ),
+            ),
+            const SizedBox(height: 16),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.4,
+              ),
+              child: ListView.builder(
+                shrinkWrap: true,
+                itemCount: banks.length,
+                itemBuilder: (context, index) {
+                  final bank = banks[index];
+                  final isSelected = bank.id == currentBankId;
+
+                  return ListTile(
+                    onTap: () {
+                      onSelected(bank.id);
+                      Navigator.pop(context);
+                    },
+                    leading: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: isDark ? Colors.white10 : Colors.black12,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: bank.logoUrl != null && bank.logoUrl!.isNotEmpty
+                          ? ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: CachedNetworkImage(
+                                imageUrl: bank.logoUrl!,
+                                fit: BoxFit.cover,
+                                memCacheWidth: 100,
+                                memCacheHeight: 100,
+                              ),
+                            )
+                          : const Icon(Icons.account_balance, size: 20),
+                    ),
+                    title: Text(
+                      bank.name,
+                      style: TextStyle(
+                        fontWeight:
+                            isSelected ? FontWeight.bold : FontWeight.w500,
+                        color: isSelected
+                            ? colorBlueMain
+                            : theme.textTheme.bodyLarge?.color,
+                      ),
+                    ),
+                    trailing: isSelected
+                        ? const Icon(Icons.check_circle, color: colorBlueMain)
+                        : null,
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

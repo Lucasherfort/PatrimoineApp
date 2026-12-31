@@ -12,6 +12,7 @@ import '../bdd/user_investment_position_table.dart';
 import '../bdd/application_fiscality_table.dart';
 import '../bdd/investment_account_history_table.dart';
 import '../models/investment_position.dart';
+import '../models/bank.dart';
 import '../models/investments/application_fiscality.dart';
 import '../models/investments/investment_account_history_point.dart';
 import '../models/investments/user_investment_account_view.dart';
@@ -251,6 +252,49 @@ class InvestmentService {
     return views;
   }
 
+  Future<List<Bank>> getEligibleBanksForInvestmentCategory(
+    int investmentCategoryId,
+  ) async {
+    try {
+      final response = await _supabase
+          .from(InvestmentSourceTable.tableName)
+          .select('''
+            ${InvestmentSourceTable.bankId},
+            ${BanksTable.tableName} (
+              ${BanksTable.id},
+              ${BanksTable.name},
+              ${BanksTable.icon}
+            )
+          ''')
+          .eq(InvestmentSourceTable.investmentCategoryId, investmentCategoryId);
+
+      final List<Bank> banks = [];
+      final Set<int> seenBankIds = {};
+
+      for (final item in response as List) {
+        final bankData = item[BanksTable.tableName] as Map<String, dynamic>?;
+        if (bankData != null) {
+          final bankId = bankData[BanksTable.id] as int;
+          if (!seenBankIds.contains(bankId)) {
+            seenBankIds.add(bankId);
+            banks.add(
+              Bank(
+                id: bankId,
+                name: bankData[BanksTable.name] as String,
+                logoUrl: _resolveLogoUrl(bankData[BanksTable.icon] as String?),
+              ),
+            );
+          }
+        }
+      }
+      banks.sort((a, b) => a.name.compareTo(b.name));
+      return banks;
+    } catch (e) {
+      debugPrint('Erreur getEligibleBanksForInvestmentCategory: $e');
+      return [];
+    }
+  }
+
   Future<List<InvestmentPosition>> getInvestmentPositions(
     int userInvestmentAccountId,
   ) async {
@@ -467,6 +511,35 @@ class InvestmentService {
         .from(UserInvestmentAccountTable.tableName)
         .delete()
         .eq(UserInvestmentAccountTable.id, accountId);
+  }
+
+  Future<void> updateInvestmentAccountBank({
+    required int userInvestmentAccountId,
+    required int newBankId,
+    required int investmentCategoryId,
+  }) async {
+    final source = await _supabase
+        .from(InvestmentSourceTable.tableName)
+        .select('id')
+        .eq(InvestmentSourceTable.bankId, newBankId)
+        .eq(InvestmentSourceTable.investmentCategoryId, investmentCategoryId)
+        .maybeSingle();
+
+    if (source == null) {
+      throw Exception(
+        "Aucune source d'investissement trouvée pour cette banque.",
+      );
+    }
+
+    final newSourceId = source['id'] as int;
+
+    await _supabase
+        .from(UserInvestmentAccountTable.tableName)
+        .update({
+          'investment_source_id': newSourceId,
+          UserInvestmentAccountTable.updatedAt: DateTime.now().toIso8601String(),
+        })
+        .eq(UserInvestmentAccountTable.id, userInvestmentAccountId);
   }
 
   // ─── Helpers privés ──────────────────────────────────────────────────────────
