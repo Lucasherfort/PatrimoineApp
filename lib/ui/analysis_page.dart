@@ -19,9 +19,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
 
   String _formatAmount(double amount, {bool includeSymbol = true}) {
     final formatter = NumberFormat("#,##0", "fr_FR");
-    final formatted = formatter
-        .format(amount)
-        .replaceAll(RegExp(r'[\s\u00A0\u202F]'), '\u2007');
+    final formatted = formatter.format(amount);
     return includeSymbol ? "$formatted €" : formatted;
   }
 
