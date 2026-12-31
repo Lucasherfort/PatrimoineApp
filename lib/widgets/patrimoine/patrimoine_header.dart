@@ -66,9 +66,6 @@ class _PatrimoineHeaderState extends State<PatrimoineHeader> {
   void _showInfoPanel(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
-    final double investmentPercentage = widget.netPatrimoine > 0
-        ? (widget.netWorth / widget.netPatrimoine) * 100
-        : 0;
 
     final double yieldValue = widget.netPatrimoine > 0
         ? ((widget.patrimoineTotal - widget.netPatrimoine) /
@@ -170,42 +167,6 @@ class _PatrimoineHeaderState extends State<PatrimoineHeader> {
                       color: const Color(0xFF0D71EE).withValues(alpha: 0.1),
                       textColor: const Color(0xFF0D71EE),
                     ),
-
-                    const SizedBox(height: 24),
-
-                    Text(
-                      "INVESTISSEMENT",
-                      style: textStyle.labelSmall?.copyWith(
-                        color: isDark ? Colors.white38 : Colors.black38,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildModernSmallCard(
-                            context,
-                            label: l10n.investedAmount,
-                            value: _isVisible
-                                ? "${_formatAmount(widget.netWorth)} €"
-                                : "•••• €",
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _buildModernSmallCard(
-                            context,
-                            label: l10n.investedPart,
-                            value: _isVisible
-                                ? "${investmentPercentage.toStringAsFixed(1)} %"
-                                : "•• %",
-                          ),
-                        ),
-                      ],
-                    ),
                   ],
                 ),
               ),
@@ -255,48 +216,6 @@ class _PatrimoineHeaderState extends State<PatrimoineHeader> {
               color: textColor ?? (isDark ? Colors.white : Colors.black),
               fontSize: 16,
               fontWeight: FontWeight.w900,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildModernSmallCard(
-    BuildContext context, {
-    required String label,
-    required String value,
-  }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.05)
-              : Colors.black.withValues(alpha: 0.05),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              color: isDark ? Colors.white38 : Colors.black38,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(
-              color: isDark ? Colors.white : Colors.black,
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
             ),
           ),
         ],
@@ -478,33 +397,39 @@ class _PatrimoineHeaderState extends State<PatrimoineHeader> {
 
     // On définit la couleur selon la performance
     final Color color = isNeutral
-        ? (isDark ? Colors.white38 : Colors.black38)
+        ? (isDark ? Colors.white60 : Colors.black54)
         : (isPositive
             ? (isDark ? colorGreenFlash : colorGreenDark)
             : const Color(0xFFFF5F5F));
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.white,
+        color: color.withValues(alpha: isDark ? 0.12 : 0.06),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.05)
-              : Colors.black.withValues(alpha: 0.03),
+          color: color.withValues(alpha: isDark ? 0.3 : 0.2),
+          width: 1.2,
         ),
         boxShadow: [
           if (!isDark)
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.02),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+              color: color.withValues(alpha: 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
             ),
         ],
       ),
       child: Row(
         children: [
-          Icon(icon, size: 14, color: color),
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, size: 14, color: color),
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -515,16 +440,17 @@ class _PatrimoineHeaderState extends State<PatrimoineHeader> {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     subtitle != null
-                        ? "${label.toUpperCase()} $subtitle"
+                        ? "${label.toUpperCase()} · $subtitle"
                         : label.toUpperCase(),
                     style: TextStyle(
-                      color: isDark ? Colors.white24 : Colors.black26,
+                      color: color.withValues(alpha: 0.9),
                       fontSize: 8,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 0.5,
                     ),
                   ),
                 ),
+                const SizedBox(height: 2),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
@@ -534,9 +460,8 @@ class _PatrimoineHeaderState extends State<PatrimoineHeader> {
                             : "${isPositive ? '+' : ''}${_formatAmount(diff)} € (${percentage >= 0 ? '+' : ''}${percentage.toStringAsFixed(2)}%)")
                         : "•••• € (••%)",
                     style: TextStyle(
-                      color:
-                          color, // 👈 On applique la couleur au texte également
-                      fontSize: 12,
+                      color: color,
+                      fontSize: 11,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
