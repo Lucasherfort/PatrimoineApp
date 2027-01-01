@@ -341,17 +341,11 @@ class PatrimoineService {
       if (totalsByDate.isEmpty) return null;
 
       final sortedDates = totalsByDate.keys.toList()..sort();
-
-      String baselineDate;
-      if (sortedDates.length > 1) {
-        baselineDate = sortedDates[sortedDates.length - 2];
-      } else {
-        baselineDate = sortedDates.last;
-      }
+      final latestDate = sortedDates.last;
 
       return {
-        'value': totalsByDate[baselineDate]!,
-        'date': baselineDate,
+        'value': totalsByDate[latestDate]!,
+        'date': latestDate,
       };
     } catch (e) {
       debugPrint('Erreur getLatestHistoricalInvestment: $e');

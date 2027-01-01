@@ -22,6 +22,7 @@ class _InvestmentPerformanceTabState extends State<InvestmentPerformanceTab> {
   final InvestmentService _investmentService = InvestmentService();
   List<InvestmentAccountHistoryPoint> historyPoints = [];
   bool isLoading = true;
+  String _selectedFilter = 'MAX'; // '5J', '1M', '6M', '1A', '5A', 'MAX'
 
   final NumberFormat _currency = NumberFormat.currency(
     locale: 'fr_FR',
@@ -45,6 +46,44 @@ class _InvestmentPerformanceTabState extends State<InvestmentPerformanceTab> {
       historyPoints = points;
       isLoading = false;
     });
+  }
+
+  List<InvestmentAccountHistoryPoint> get _filteredHistoryPoints {
+    if (historyPoints.isEmpty) return [];
+    if (_selectedFilter == 'MAX') return historyPoints;
+
+    final latestDate = historyPoints.last.snapshotDate;
+    Duration duration;
+    switch (_selectedFilter) {
+      case '5J':
+        duration = const Duration(days: 5);
+        break;
+      case '1M':
+        duration = const Duration(days: 30);
+        break;
+      case '6M':
+        duration = const Duration(days: 180);
+        break;
+      case '1A':
+        duration = const Duration(days: 365);
+        break;
+      case '5A':
+        duration = const Duration(days: 1825);
+        break;
+      default:
+        return historyPoints;
+    }
+
+    final thresholdDate = latestDate.subtract(duration);
+    final filtered = historyPoints
+        .where(
+          (p) =>
+              p.snapshotDate.isAfter(thresholdDate) ||
+              p.snapshotDate.isAtSameMomentAs(thresholdDate),
+        )
+        .toList();
+
+    return filtered.isNotEmpty ? filtered : historyPoints;
   }
 
   @override
@@ -121,22 +160,63 @@ class _InvestmentPerformanceTabState extends State<InvestmentPerformanceTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Row(
-                      children: [
-                        _buildLegendItem("Valeur", const Color(0xFF0D71EE)),
-                        const SizedBox(width: 12),
-                        _buildLegendItem("Versements", Colors.purple),
-                      ],
-                    ),
-                  ],
+                // Filtres temporels (5J, 1M, 6M, 1A, 5A, MAX)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children:
+                        ['5J', '1M', '6M', '1A', '5A', 'MAX'].map((filter) {
+                      final isSelected = _selectedFilter == filter;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: InkWell(
+                          onTap: () => setState(() => _selectedFilter = filter),
+                          borderRadius: BorderRadius.circular(8),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? const Color(0xFF0D71EE)
+                                  : (isDark
+                                      ? Colors.white.withValues(alpha: 0.05)
+                                      : Colors.black.withValues(alpha: 0.03)),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              filter,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: isSelected
+                                    ? Colors.white
+                                    : (isDark
+                                        ? Colors.white60
+                                        : Colors.black54),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
                 ),
                 const SizedBox(height: 24),
                 SizedBox(
-                  height: 320,
+                  height: 300,
                   child: LineChart(_buildChartData(isDark)),
+                ),
+                const SizedBox(height: 20),
+                // Légende en bas du graph
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _buildLegendItem("Valorisation", const Color(0xFF0D71EE)),
+                    const SizedBox(width: 24),
+                    _buildLegendItem("Versements", Colors.purple),
+                  ],
                 ),
               ],
             ),
@@ -171,11 +251,12 @@ class _InvestmentPerformanceTabState extends State<InvestmentPerformanceTab> {
   }
 
   LineChartData _buildChartData(bool isDark) {
+    final points = _filteredHistoryPoints;
     final spotsValue = <FlSpot>[];
     final spotsContribution = <FlSpot>[];
 
-    for (int i = 0; i < historyPoints.length; i++) {
-      final point = historyPoints[i];
+    for (int i = 0; i < points.length; i++) {
+      final point = points[i];
       final x = i.toDouble();
       spotsValue.add(FlSpot(x, point.totalValue));
       spotsContribution.add(FlSpot(x, point.totalContribution));
@@ -190,8 +271,8 @@ class _InvestmentPerformanceTabState extends State<InvestmentPerformanceTab> {
           getTooltipItems: (touchedSpots) {
             return touchedSpots.map((spot) {
               final index = spot.spotIndex;
-              if (index < 0 || index >= historyPoints.length) return null;
-              final point = historyPoints[index];
+              if (index < 0 || index >= points.length) return null;
+              final point = points[index];
               final dateStr =
                   DateFormat('dd/MM/yyyy').format(point.snapshotDate);
               final isValue = spot.barIndex == 0;
@@ -205,7 +286,7 @@ class _InvestmentPerformanceTabState extends State<InvestmentPerformanceTab> {
                 children: [
                   TextSpan(
                     text:
-                        "${isValue ? 'Valeur' : 'Versements'} : ${_currency.format(spot.y)}",
+                        "${isValue ? 'Valorisation' : 'Versements'} : ${_currency.format(spot.y)}",
                     style: TextStyle(
                       color: isValue ? const Color(0xFF0D71EE) : Colors.purple,
                       fontWeight: FontWeight.bold,
@@ -235,13 +316,13 @@ class _InvestmentPerformanceTabState extends State<InvestmentPerformanceTab> {
         bottomTitles: AxisTitles(
           sideTitles: SideTitles(
             showTitles: true,
-            interval: max(1, (historyPoints.length / 5).floor()).toDouble(),
+            interval: max(1, (points.length / 5).floor()).toDouble(),
             getTitlesWidget: (val, meta) {
               final idx = val.toInt();
-              if (idx < 0 || idx >= historyPoints.length) {
+              if (idx < 0 || idx >= points.length) {
                 return const SizedBox();
               }
-              final date = historyPoints[idx].snapshotDate;
+              final date = points[idx].snapshotDate;
               return Padding(
                 padding: const EdgeInsets.only(top: 6.0),
                 child: Text(
