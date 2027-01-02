@@ -195,8 +195,6 @@ class HomePageState extends State<HomePage> {
                   netWorth: investedCapital,
                   netPatrimoine: netPatrimoine,
                   historicalInvestmentValue: historicalInvestmentValue,
-                  historicalInvestmentDate:
-                      historicalInvestmentDate, // 👈 Ajouté
                   hasInvestments: hasInvestmentAccounts,
                   onAddPressed: openAddPatrimoinePanel,
                 ),

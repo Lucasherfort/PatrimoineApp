@@ -11,7 +11,6 @@ class PatrimoineHeader extends StatefulWidget {
   final double netWorth; // 👈 Rajouté
   final double netPatrimoine;
   final double? historicalInvestmentValue;
-  final String? historicalInvestmentDate; // 👈 Ajouté
   final bool hasInvestments;
   final VoidCallback? onAddPressed;
 
@@ -24,7 +23,6 @@ class PatrimoineHeader extends StatefulWidget {
     required this.netWorth,
     required this.netPatrimoine,
     this.historicalInvestmentValue,
-    this.historicalInvestmentDate, // 👈 Ajouté
     this.hasInvestments = true,
     this.onAddPressed,
   });
@@ -343,12 +341,8 @@ class _PatrimoineHeaderState extends State<PatrimoineHeader> {
 
                           return _buildPremiumBadge(
                             context,
-                            label: "Marchés",
-                            subtitle: widget.historicalInvestmentDate != null &&
-                                    widget.historicalInvestmentDate!.length >=
-                                        10
-                                ? "${widget.historicalInvestmentDate!.substring(8, 10)}/${widget.historicalInvestmentDate!.substring(5, 7)}"
-                                : null,
+                            label: "VARIATION DU JOUR",
+                            subtitle: null,
                             diff: diff,
                             percentage: percentage,
                             icon: Icons.bolt_rounded,
@@ -366,7 +360,7 @@ class _PatrimoineHeaderState extends State<PatrimoineHeader> {
                       Expanded(
                         child: _buildPremiumBadge(
                           context,
-                          label: "Gains",
+                          label: "PLUS-VALUE TOTALE",
                           diff: profitLoss,
                           percentage: _gainsPercentage,
                           icon: Icons.auto_graph_rounded,
