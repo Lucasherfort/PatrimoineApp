@@ -372,142 +372,144 @@ class _CompoundInterestSimulatorPageState
   Widget _buildChart(List<Map<String, dynamic>> data) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return LineChart(
-      LineChartData(
-        lineTouchData: LineTouchData(
-          handleBuiltInTouches: true,
-          touchTooltipData: LineTouchTooltipData(
-            getTooltipColor: (LineBarSpot touchedSpot) =>
-                isDark ? const Color(0xFF1E293B) : Colors.white,
-            getTooltipItems: (List<LineBarSpot> touchedBarSpots) {
-              return touchedBarSpots.map((barSpot) {
-                final flSpot = barSpot;
-                if (flSpot.barIndex == 0) {
-                  return LineTooltipItem(
-                    "Année ${flSpot.x.toInt()}\n",
-                    TextStyle(
-                      color: isDark ? Colors.white70 : Colors.black54,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 10,
-                    ),
-                    children: [
-                      TextSpan(
-                        text: "Total: ${_currency.format(flSpot.y)}",
-                        style: const TextStyle(
-                          color: colorGreen,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 12,
-                        ),
+    return RepaintBoundary(
+      child: LineChart(
+        LineChartData(
+          lineTouchData: LineTouchData(
+            handleBuiltInTouches: true,
+            touchTooltipData: LineTouchTooltipData(
+              getTooltipColor: (LineBarSpot touchedSpot) =>
+                  isDark ? const Color(0xFF1E293B) : Colors.white,
+              getTooltipItems: (List<LineBarSpot> touchedBarSpots) {
+                return touchedBarSpots.map((barSpot) {
+                  final flSpot = barSpot;
+                  if (flSpot.barIndex == 0) {
+                    return LineTooltipItem(
+                      "Année ${flSpot.x.toInt()}\n",
+                      TextStyle(
+                        color: isDark ? Colors.white70 : Colors.black54,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 10,
                       ),
-                    ],
-                  );
-                } else {
-                  return LineTooltipItem(
-                    "Versé: ${_currency.format(flSpot.y)}",
-                    TextStyle(
-                      color: colorBlue,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 12,
+                      children: [
+                        TextSpan(
+                          text: "Total: ${_currency.format(flSpot.y)}",
+                          style: const TextStyle(
+                            color: colorGreen,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    );
+                  } else {
+                    return LineTooltipItem(
+                      "Versé: ${_currency.format(flSpot.y)}",
+                      TextStyle(
+                        color: colorBlue,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 12,
+                      ),
+                    );
+                  }
+                }).toList();
+              },
+            ),
+          ),
+          gridData: FlGridData(
+            show: true,
+            drawVerticalLine: false,
+            getDrawingHorizontalLine: (val) => FlLine(
+              color:
+                  isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
+              strokeWidth: 1,
+            ),
+          ),
+          titlesData: FlTitlesData(
+            rightTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            topTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            bottomTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                interval: max(1.0, _years / 4),
+                getTitlesWidget: (val, meta) => Padding(
+                  padding: const EdgeInsets.only(top: 4.0),
+                  child: Text(
+                    "${val.toInt()}a",
+                    style: TextStyle(
+                      fontSize: 9,
+                      color: isDark ? Colors.white38 : Colors.black38,
                     ),
-                  );
-                }
-              }).toList();
-            },
-          ),
-        ),
-        gridData: FlGridData(
-          show: true,
-          drawVerticalLine: false,
-          getDrawingHorizontalLine: (val) => FlLine(
-            color:
-                isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
-            strokeWidth: 1,
-          ),
-        ),
-        titlesData: FlTitlesData(
-          rightTitles: const AxisTitles(
-            sideTitles: SideTitles(showTitles: false),
-          ),
-          topTitles: const AxisTitles(
-            sideTitles: SideTitles(showTitles: false),
-          ),
-          bottomTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              interval: max(1.0, _years / 4),
-              getTitlesWidget: (val, meta) => Padding(
-                padding: const EdgeInsets.only(top: 4.0),
-                child: Text(
-                  "${val.toInt()}a",
-                  style: TextStyle(
-                    fontSize: 9,
-                    color: isDark ? Colors.white38 : Colors.black38,
                   ),
                 ),
               ),
             ),
-          ),
-          leftTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              reservedSize: 36,
-              getTitlesWidget: (val, meta) {
-                if (val == 0) return const SizedBox();
-                return Text(
-                  val >= 1000000
-                      ? "${(val / 1000000).toStringAsFixed(1)}M"
-                      : "${(val / 1000).toInt()}k",
-                  style: TextStyle(
-                    fontSize: 9,
-                    color: isDark ? Colors.white38 : Colors.black38,
-                  ),
-                );
-              },
+            leftTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 36,
+                getTitlesWidget: (val, meta) {
+                  if (val == 0) return const SizedBox();
+                  return Text(
+                    val >= 1000000
+                        ? "${(val / 1000000).toStringAsFixed(1)}M"
+                        : "${(val / 1000).toInt()}k",
+                    style: TextStyle(
+                      fontSize: 9,
+                      color: isDark ? Colors.white38 : Colors.black38,
+                    ),
+                  );
+                },
+              ),
             ),
           ),
+          borderData: FlBorderData(show: false),
+          lineBarsData: [
+            // Total with interest (Green)
+            LineChartBarData(
+              spots: data
+                  .map(
+                    (p) => FlSpot(
+                      (p['year'] as int).toDouble(),
+                      p['futureValue'] as double,
+                    ),
+                  )
+                  .toList(),
+              isCurved: true,
+              color: colorGreen,
+              barWidth: 2.5,
+              isStrokeCapRound: true,
+              dotData: const FlDotData(show: false),
+              belowBarData: BarAreaData(
+                show: true,
+                color: colorGreen.withValues(alpha: 0.15),
+              ),
+            ),
+            // Total contributed / Versé (Blue)
+            LineChartBarData(
+              spots: data
+                  .map(
+                    (p) => FlSpot(
+                      (p['year'] as int).toDouble(),
+                      p['totalContributed'] as double,
+                    ),
+                  )
+                  .toList(),
+              isCurved: true,
+              color: colorBlue,
+              barWidth: 2,
+              dotData: const FlDotData(show: false),
+              belowBarData: BarAreaData(
+                show: true,
+                color: colorBlue.withValues(alpha: 0.15),
+              ),
+            ),
+          ],
         ),
-        borderData: FlBorderData(show: false),
-        lineBarsData: [
-          // Total with interest (Green)
-          LineChartBarData(
-            spots: data
-                .map(
-                  (p) => FlSpot(
-                    (p['year'] as int).toDouble(),
-                    p['futureValue'] as double,
-                  ),
-                )
-                .toList(),
-            isCurved: true,
-            color: colorGreen,
-            barWidth: 2.5,
-            isStrokeCapRound: true,
-            dotData: const FlDotData(show: false),
-            belowBarData: BarAreaData(
-              show: true,
-              color: colorGreen.withValues(alpha: 0.15),
-            ),
-          ),
-          // Total contributed / Versé (Blue)
-          LineChartBarData(
-            spots: data
-                .map(
-                  (p) => FlSpot(
-                    (p['year'] as int).toDouble(),
-                    p['totalContributed'] as double,
-                  ),
-                )
-                .toList(),
-            isCurved: true,
-            color: colorBlue,
-            barWidth: 2,
-            dotData: const FlDotData(show: false),
-            belowBarData: BarAreaData(
-              show: true,
-              color: colorBlue.withValues(alpha: 0.15),
-            ),
-          ),
-        ],
       ),
     );
   }
