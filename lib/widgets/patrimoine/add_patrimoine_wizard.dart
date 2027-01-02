@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../models/app_colors.dart';
 import '../../models/patrimoine/patrimoine_category.dart';
 import '../../models/source_item.dart';
 import '../../models/bank.dart';
@@ -452,23 +453,23 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
         final bool isSelected = selectedCategory?.id == category.id;
 
         IconData icon = Icons.account_balance_wallet_rounded;
-        Color color = const Color(0xFF0D71EE);
+        Color color = AppCategoryColors.savings;
         String label = category.label;
 
         final nameLower = category.name.toLowerCase();
         if (nameLower.contains('cash') || nameLower.contains('liquidity')) {
           icon = Icons.euro_rounded;
-          color = Colors.amber;
+          color = AppCategoryColors.liquidity;
         } else if (nameLower.contains('saving')) {
           icon = Icons.savings_rounded;
-          color = Colors.blue;
+          color = AppCategoryColors.savings;
         } else if (nameLower.contains('investment')) {
           icon = Icons.trending_up_rounded;
-          color = Colors.purple;
+          color = AppCategoryColors.investment;
         } else if (category.name == 'RealEstate' ||
             nameLower.contains('real')) {
           icon = Icons.home_work_rounded;
-          color = Colors.orange;
+          color = AppCategoryColors.realEstate;
           label = "Immobilier";
         }
 
@@ -516,18 +517,18 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
         }
 
         IconData fallbackIcon = Icons.account_balance_wallet_rounded;
-        Color fallbackColor = Colors.blue;
+        Color fallbackColor = AppCategoryColors.savings;
         if (source.type == 'liquidity') {
           fallbackIcon = Icons.euro_rounded;
-          fallbackColor = Colors.amber;
+          fallbackColor = AppCategoryColors.liquidity;
         } else if (source.type == 'savings') {
           fallbackIcon = Icons.savings_rounded;
-          fallbackColor = Colors.blue;
+          fallbackColor = AppCategoryColors.savings;
         } else if (source.type == 'investment') {
           fallbackIcon = Icons.trending_up_rounded;
-          fallbackColor = Colors.purple;
+          fallbackColor = AppCategoryColors.investment;
         } else if (source.type == 'real_estate') {
-          fallbackColor = Colors.orange;
+          fallbackColor = AppCategoryColors.realEstate;
           if (nameLower.contains('principale')) {
             fallbackIcon = Icons.home_rounded;
           } else if (nameLower.contains('secondaire')) {
@@ -720,6 +721,7 @@ class _AddPatrimoineWizardState extends State<AddPatrimoineWizard> {
         ),
         padding: const EdgeInsets.all(20),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
               padding: const EdgeInsets.all(12),

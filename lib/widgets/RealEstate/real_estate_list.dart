@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../models/app_colors.dart';
 import '../../models/patrimoine/real_estate_asset.dart';
 import '../../services/real_estate_service.dart';
 import 'real_estate_asset_card.dart';
@@ -63,13 +64,15 @@ class _RealEstateListState extends State<RealEstateList> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.orange.shade400.withValues(alpha: 0.2),
+                  color: AppCategoryColors.realEstate.shade400
+                      .withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   Icons.home_work_rounded,
-                  color:
-                      isDark ? Colors.orange.shade300 : Colors.orange.shade700,
+                  color: isDark
+                      ? AppCategoryColors.realEstate.shade300
+                      : AppCategoryColors.realEstate.shade700,
                   size: 20,
                 ),
               ),
@@ -91,11 +94,13 @@ class _RealEstateListState extends State<RealEstateList> {
                   ),
                   decoration: BoxDecoration(
                     color: isDark
-                        ? Colors.orange.shade400.withValues(alpha: 0.15)
-                        : Colors.orange.shade50,
+                        ? AppCategoryColors.realEstate.shade400
+                            .withValues(alpha: 0.15)
+                        : AppCategoryColors.realEstate.shade50,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: Colors.orange.shade400.withValues(alpha: 0.3),
+                      color: AppCategoryColors.realEstate.shade400
+                          .withValues(alpha: 0.3),
                       width: 1,
                     ),
                   ),
@@ -105,8 +110,8 @@ class _RealEstateListState extends State<RealEstateList> {
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                       color: isDark
-                          ? Colors.orange.shade300
-                          : Colors.orange.shade800,
+                          ? AppCategoryColors.realEstate.shade300
+                          : AppCategoryColors.realEstate.shade800,
                     ),
                   ),
                 ),

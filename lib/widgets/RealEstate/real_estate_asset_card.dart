@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../../models/app_colors.dart';
 import '../../models/patrimoine/real_estate_asset.dart';
 import '../../ui/real_estate_detail_page.dart';
 
@@ -112,12 +113,12 @@ class RealEstateAssetCard extends StatelessWidget {
                 height: 40,
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.12),
+                  color: AppCategoryColors.realEstate.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(
                   _getIconForCategory(asset.categoryName),
-                  color: Colors.orange.shade300,
+                  color: AppCategoryColors.realEstate.shade300,
                   size: 20,
                 ),
               ),
